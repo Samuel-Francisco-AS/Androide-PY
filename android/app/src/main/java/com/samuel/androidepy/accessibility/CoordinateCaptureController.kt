@@ -55,6 +55,8 @@ internal interface CoordinateCaptureOverlay {
         onCancel: () -> Unit
     ) = show(durationSeconds, onCancel)
     fun updateRemainingSeconds(remainingSeconds: Int)
+    /** Disable selection mutations while retaining a recovery/cancel action. */
+    fun deactivate() = Unit
     fun remove()
 }
 
@@ -117,7 +119,7 @@ internal class CoordinateCaptureController(
         targetPackage: String?,
         durationSeconds: Int = DEFAULT_DURATION_SECONDS,
         onPoint: ((String, Int, Int) -> Boolean)? = null,
-        onRemoveLast: (() -> Unit)? = null,
+        onRemoveLast: (() -> Boolean)? = null,
         onFinish: (() -> Unit)? = null,
         onTerminal: ((CoordinateCaptureOutcome, CoordinateCaptureFailure?) -> Unit)? = null
     ): CoordinateCaptureStartResult {
@@ -153,7 +155,8 @@ internal class CoordinateCaptureController(
             } else {
                 overlay.show(durationSeconds) { cancel(sessionGeneration) }
             }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            diagnostic("capture.overlay_creation_failed", error.stackTraceToString())
             finish(
                 CoordinateCaptureOutcome.FAILED,
                 CoordinateCaptureFailure.OVERLAY_CREATION_FAILED
@@ -253,7 +256,8 @@ internal class CoordinateCaptureController(
         }
         try {
             overlay.updateRemainingSeconds(nextRemaining)
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            diagnostic("capture.timer_update_failed", error.stackTraceToString())
             finish(
                 CoordinateCaptureOutcome.FAILED,
                 CoordinateCaptureFailure.INTERNAL_ERROR
@@ -309,6 +313,14 @@ internal class CoordinateCaptureController(
 
     private fun removeOverlayOrRetainFailedState() {
         try {
+            overlay.deactivate()
+        } catch (error: Exception) {
+            diagnostic("capture.overlay_deactivation_failed", error.stackTraceToString())
+        }
+
+        try {
+            // A normal return from remove() is the overlay contract's confirmation
+            // that no owned window remains attached.
             overlay.remove()
             diagnostic("capture.overlay_removed")
             state = CoordinateCaptureState.IDLE
@@ -317,7 +329,7 @@ internal class CoordinateCaptureController(
             terminalCallback?.invoke(lastOutcome ?: CoordinateCaptureOutcome.FAILED, lastFailure)
             terminalCallback = null
         } catch (error: Exception) {
-            diagnostic("capture.overlay_removal_failed", error.javaClass.simpleName)
+            diagnostic("capture.overlay_removal_failed", error.stackTraceToString())
             state = CoordinateCaptureState.FAILED
             lastOutcome = CoordinateCaptureOutcome.FAILED
             lastFailure = CoordinateCaptureFailure.OVERLAY_REMOVAL_FAILED

@@ -34,8 +34,17 @@ internal class CaptureOverlayController(
 
     private var overlayView: View? = null
     private var countdownView: TextView? = null
+    private var windowAdded = false
+    private var selectionActive = false
+    private var selectionPointName: EditText? = null
+    private var selectionAddButton: Button? = null
+    private var selectionUndoButton: Button? = null
+    private var selectionFinishButton: Button? = null
+    private var selectionCancelButton: Button? = null
 
-    private fun record(event: String) { (service.application as? AndroidePyApplication)?.diagnostics?.record(event) }
+    private fun record(event: String, detail: String? = null) {
+        (service.application as? AndroidePyApplication)?.diagnostics?.record(event, detail)
+    }
 
     override fun show(durationSeconds: Int, onCancel: () -> Unit) {
         check(overlayView == null) { "A captura já possui um overlay associado." }
@@ -106,12 +115,16 @@ internal class CaptureOverlayController(
             windowManager.addView(container, params)
             overlayView = container
             countdownView = timer
+            windowAdded = true
+            record("overlay.window_attached")
         } catch (error: Exception) {
-            // Preserve ownership if WindowManager attached the view before failing.
+            // addView can fail after attaching; retain ownership for teardown.
             if (container.isAttachedToWindow) {
                 overlayView = container
                 countdownView = timer
+                windowAdded = true
             }
+            record("overlay.window_add_failed", error.stackTraceToString())
             throw error
         }
     }
@@ -158,11 +171,13 @@ internal class CaptureOverlayController(
         }
         var pending: Pair<Int, Int>? = null
         var pointCount = 0
+        selectionActive = true
         val add = Button(service).apply {
             text = "Adicionar ponto"
             isAllCaps = false
             setOnClickListener {
                 record("overlay.add_point_clicked")
+                if (!selectionActive) return@setOnClickListener
                 val coordinate = pending ?: return@setOnClickListener
                 val name = pointName.text?.toString()?.trim().orEmpty()
                 if (name.isNotEmpty() && name.length <= 80) {
@@ -182,31 +197,39 @@ internal class CaptureOverlayController(
         val actions = LinearLayout(service).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(add, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(service).apply {
+            val undoButton = Button(service).apply {
                 text = "Desfazer último"
                 isAllCaps = false
                 setOnClickListener {
                     record("overlay.undo_clicked")
-                    if (pointCount > 0) {
-                        onRemoveLast()
+                    if (selectionActive && pointCount > 0 && onRemoveLast()) {
                         pointCount -= 1
                         coordinates.text = "Pontos selecionados: $pointCount"
                     }
                 }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            selectionUndoButton = undoButton
+            addView(undoButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         val finishRow = LinearLayout(service).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(Button(service).apply {
+            val finishButton = Button(service).apply {
                 text = "Concluir mapa"
                 isAllCaps = false
-                setOnClickListener { record("overlay.finish_clicked"); if (pointCount > 0) onFinish() }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(service).apply {
+                setOnClickListener {
+                    record("overlay.finish_clicked")
+                    if (selectionActive && pointCount > 0) onFinish()
+                }
+            }
+            selectionFinishButton = finishButton
+            addView(finishButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val cancelButton = Button(service).apply {
                 text = "Cancelar"
                 isAllCaps = false
                 setOnClickListener { record("overlay.cancel_clicked"); onCancel() }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            selectionCancelButton = cancelButton
+            addView(cancelButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         panel.addView(title)
         panel.addView(timer)
@@ -222,8 +245,8 @@ internal class CaptureOverlayController(
             Gravity.BOTTOM
         )
         root.addView(panel, panelParams)
-        root.setOnTouchListener { view, event ->
-            if (event.action == MotionEvent.ACTION_UP && event.y < panel.top) {
+        root.setOnTouchListener { _, event ->
+            if (selectionActive && event.action == MotionEvent.ACTION_UP && event.y < panel.top) {
                 record("overlay.point_touched")
                 pending = event.x.toInt().coerceIn(0, metrics.widthPixels - 1) to
                     event.y.toInt().coerceIn(0, metrics.heightPixels - 1)
@@ -246,53 +269,97 @@ internal class CaptureOverlayController(
         }
         try {
             windowManager.addView(root, params)
-            record("overlay.window_attached")
             overlayView = root
             countdownView = timer
+            selectionPointName = pointName
+            selectionAddButton = add
+            windowAdded = true
+            record("overlay.window_attached")
         } catch (error: Exception) {
+            // Preserve the View and controls if addView attached before throwing.
             if (root.isAttachedToWindow) {
                 overlayView = root
                 countdownView = timer
+                selectionPointName = pointName
+                selectionAddButton = add
+                windowAdded = true
             }
+            record("overlay.window_add_failed", error.stackTraceToString())
             throw error
         }
     }
 
     override fun updateRemainingSeconds(remainingSeconds: Int) {
         val view = countdownView
-            ?: throw IllegalStateException("O overlay de captura não está anexado.")
-        if (overlayView?.isAttachedToWindow != true) {
-            throw IllegalStateException("O overlay de captura não está anexado.")
+            ?: throw IllegalStateException("A captura não possui um indicador de tempo.")
+        check(windowAdded && overlayView != null) {
+            "A janela de captura não pertence mais a este controlador."
         }
+        // Do not use isAttachedToWindow as a precondition here: addView has
+        // already returned successfully and attachment can lag the first frame.
         view.text = formatRemaining(remainingSeconds)
     }
 
+    override fun deactivate() {
+        selectionActive = false
+        selectionPointName?.isEnabled = false
+        selectionAddButton?.isEnabled = false
+        selectionUndoButton?.isEnabled = false
+        selectionFinishButton?.isEnabled = false
+        // Keep Cancel enabled: after a failed removal it is the in-overlay retry.
+        selectionCancelButton?.isEnabled = true
+    }
+
     override fun remove() {
-        val view = overlayView ?: return
-        if (!view.isAttachedToWindow) {
-            clearReferences()
+        val view = overlayView ?: run {
+            record("overlay.remove_no_owned_window")
             return
+        }
+
+        // windowAdded records successful WindowManager ownership, independently
+        // from the View's transient attachment flag.
+        if (!windowAdded) {
+            if (view.isAttachedToWindow) {
+                windowAdded = true
+            } else {
+                record("overlay.window_already_detached")
+                clearReferences()
+                return
+            }
         }
 
         record("overlay.remove_requested")
         try {
-            windowManager.removeView(view)
-            record("overlay.window_removed")
+            // Immediate removal makes the postcondition observable before the
+            // controller can report a terminal state to Python.
+            windowManager.removeViewImmediate(view)
         } catch (error: Exception) {
-            record("overlay.remove_failed:" + error.javaClass.simpleName)
-            if (!view.isAttachedToWindow) clearReferences()
+            if (!view.isAttachedToWindow) {
+                record("overlay.window_detached_during_remove", error.javaClass.simpleName)
+                clearReferences()
+                return
+            }
+            record("overlay.remove_failed", error.stackTraceToString())
             throw error
         }
 
         if (view.isAttachedToWindow) {
-            throw IllegalStateException("O Android manteve o overlay anexado após removeView().")
+            throw IllegalStateException("O Android manteve o overlay anexado após removeViewImmediate().")
         }
+        record("overlay.window_removed")
         clearReferences()
     }
 
     private fun clearReferences() {
         overlayView = null
         countdownView = null
+        windowAdded = false
+        selectionActive = false
+        selectionPointName = null
+        selectionAddButton = null
+        selectionUndoButton = null
+        selectionFinishButton = null
+        selectionCancelButton = null
     }
 
     private fun formatRemaining(seconds: Int): String {

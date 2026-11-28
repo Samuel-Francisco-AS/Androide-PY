@@ -199,6 +199,56 @@ class CoordinateCaptureControllerTest {
     }
 
     @Test
+    fun firstTimerUpdateFailureIsDiagnosedAndTriggersTerminalCleanup() {
+        val scheduler = FakeScheduler()
+        val overlay = FakeOverlay().apply { failUpdate = true }
+        val diagnostics = mutableListOf<Pair<String, String?>>()
+        val controller = CoordinateCaptureController(overlay, scheduler) { event, detail ->
+            diagnostics += event to detail
+        }
+
+        assertEquals(
+            CoordinateCaptureStartResult.INTERNAL_ERROR,
+            controller.start("com.example.target", 120)
+        )
+        assertEquals(CoordinateCaptureState.IDLE, controller.snapshot.state)
+        assertEquals(CoordinateCaptureFailure.INTERNAL_ERROR, controller.snapshot.lastFailure)
+        assertEquals(1, overlay.deactivateCount)
+        assertEquals(1, overlay.removeCount)
+        assertFalse(scheduler.hasPendingTasks())
+
+        val failure = diagnostics.first { it.first == "capture.timer_update_failed" }.second.orEmpty()
+        assertTrue(failure.contains("IllegalStateException"))
+        assertTrue(failure.contains("updateTimerAndSchedule"))
+        assertTrue(diagnostics.any { it.first == "capture.overlay_removed" })
+    }
+
+    @Test
+    fun removalFailureNeverReportsSuccessAndCancelRetriesCleanup() {
+        val scheduler = FakeScheduler()
+        val overlay = FakeOverlay()
+        val diagnostics = mutableListOf<String>()
+        val controller = CoordinateCaptureController(overlay, scheduler) { event, _ ->
+            diagnostics += event
+        }
+        assertEquals(CoordinateCaptureStartResult.STARTED, controller.start("com.example.target", 60))
+        overlay.failRemoveCount = 1
+
+        controller.cancel()
+        assertEquals(CoordinateCaptureState.FAILED, controller.snapshot.state)
+        assertEquals(CoordinateCaptureFailure.OVERLAY_REMOVAL_FAILED, controller.snapshot.lastFailure)
+        assertFalse(diagnostics.contains("capture.overlay_removed"))
+        assertTrue(diagnostics.contains("capture.overlay_removal_failed"))
+        assertEquals(1, overlay.deactivateCount)
+
+        overlay.cancelAction?.invoke()
+        assertEquals(CoordinateCaptureState.IDLE, controller.snapshot.state)
+        assertEquals(2, overlay.removeCount)
+        assertEquals(2, overlay.deactivateCount)
+        assertEquals(1, diagnostics.count { it == "capture.overlay_removed" })
+    }
+
+    @Test
     fun schedulerFailureTerminatesSessionAndRemovesOverlay() {
         val fixture = Fixture()
         fixture.scheduler.rejectNextPost = true
@@ -298,7 +348,9 @@ class CoordinateCaptureControllerTest {
         var showCount = 0
         var removeCount = 0
         var failShow = false
+        var failUpdate = false
         var failRemoveCount = 0
+        var deactivateCount = 0
         var onShow: (() -> Unit)? = null
         var cancelAction: (() -> Unit)? = null
         val updates = mutableListOf<Int>()
@@ -311,7 +363,12 @@ class CoordinateCaptureControllerTest {
         }
 
         override fun updateRemainingSeconds(remainingSeconds: Int) {
+            if (failUpdate) throw IllegalStateException("simulated timer view failure")
             updates += remainingSeconds
+        }
+
+        override fun deactivate() {
+            deactivateCount += 1
         }
 
         override fun remove() {
