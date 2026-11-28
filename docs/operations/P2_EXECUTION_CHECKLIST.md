@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas: testes automatizados/build aprovados e validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 concluída no escopo de implementação, revisão estática, testes JVM e build debug. **B2 concluída no escopo de implementação, revisão estática, 63 testes JVM da suíte (16 específicos B2) e build debug**, com evidências locais de Sam em 2026-11-28. A validação física do overlay e do fluxo integrado, assim como a verificação da FK/cascata em SQLite real, permanecem reservadas à bateria final da B3. B3 teve implementação, testes automatizados JVM/Python e build debug final aprovados. A validação física integrada foi iniciada: teste 1/15 PASS e teste 2/15 FAIL; testes 3–15 bloqueados até correção e reteste seguro. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
+**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25 e no relatório físico. Testes 3–15 permanecem não executados; a verificação da FK/cascata em SQLite real e demais critérios integrados ainda precisa ser concluída. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -692,3 +692,26 @@ Sam sincronizou a branch até `e9ce93f` e reportou:
 - Avisos de depreciação: `Display.defaultDisplay` e `recycle()`; não bloquearam a compilação.
 
 A evidência valida testes automatizados e build no Fedora. A validação física do logger persistente no Moto G06 continua pendente. A falha B3 original não foi resolvida por esta execução; testes físicos 3–15 continuam bloqueados.
+
+
+## 3.25 P2.2-B3 — Reteste físico após remediação — 2026-11-28
+
+Sam executou no Moto G06 (Android 15/API 35) o reteste do caso 2/15 após a remediação. O resultado original FAIL é preservado no histórico; o reteste é registrado separadamente como **PASS**, sem reclassificação retroativa e sem aumentar o total de 15 casos.
+
+**Evidências físicas relatadas por Sam:**
+- Diagnóstico iniciou e registrou eventos.
+- Overlay abriu; timer de 30 segundos decrementou até zero e encerrou o overlay automaticamente.
+- Toques durante a seleção foram capturados como coordenadas.
+- Cancelar encerrou o overlay.
+- Adicionar ponto funcionou e habilitou Concluir.
+- Concluir encerrou a captura quando havia ao menos um ponto.
+- Desfazer removeu o único ponto adicionado e atualizou o contador de 1 para 0.
+- Concluir sem pontos não gerou mapa persistido; a consulta posterior pela API Python não encontrou mapa vazio.
+- Um mapa concluído com ponto foi listado e recuperado por `list_coordinate_maps()` / `get_coordinate_map()`, incluindo nome e campos `x_px`, `y_px`, `x_normalized` e `y_normalized`.
+
+**Classificação:** reteste do caso 2/15 **PASS**, restrito aos critérios acima. O Teste 2/15 original continua historicamente **FAIL**; a nova execução demonstra comportamento corrigido nos cenários exercitados.
+
+**Matriz física atual:** Teste 1/15 PASS; Teste 2/15 original FAIL com reteste posterior PASS; testes 3–15 permanecem não executados até que seus critérios individuais sejam exercitados. Não marcar a B3 inteira como concluída.
+
+**Limites deste reteste:** não foram demonstrados múltiplos pontos no mesmo mapa, desfazer entre vários pontos, nomes duplicados/validação de nomes, colisão de mapas, exclusão/cascata em SQLite real, reprojeção para outro contexto de display ou execução física de `tap_point`. O detalhamento foi acrescentado ao relatório [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
+
