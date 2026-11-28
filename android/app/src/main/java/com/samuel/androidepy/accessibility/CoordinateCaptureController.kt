@@ -121,12 +121,15 @@ internal class CoordinateCaptureController(
         onPoint: ((String, Int, Int) -> Boolean)? = null,
         onRemoveLast: (() -> Boolean)? = null,
         onFinish: (() -> Unit)? = null,
-        onTerminal: ((CoordinateCaptureOutcome, CoordinateCaptureFailure?) -> Unit)? = null
+        onTerminal: ((CoordinateCaptureOutcome, CoordinateCaptureFailure?) -> Unit)? = null,
+        minimumDurationSeconds: Int = MIN_DURATION_SECONDS
     ): CoordinateCaptureStartResult {
         if (state != CoordinateCaptureState.IDLE) {
             return CoordinateCaptureStartResult.ALREADY_RUNNING
         }
-        if (durationSeconds !in MIN_DURATION_SECONDS..MAX_DURATION_SECONDS) {
+        if (minimumDurationSeconds !in MIN_ASYNC_CAPTURE_DURATION_SECONDS..MAX_DURATION_SECONDS ||
+            durationSeconds !in minimumDurationSeconds..MAX_DURATION_SECONDS
+        ) {
             return CoordinateCaptureStartResult.INVALID_DURATION
         }
         val normalizedTarget = targetPackage
@@ -345,6 +348,7 @@ internal class CoordinateCaptureController(
 
     companion object {
         const val MIN_DURATION_SECONDS = 15
+        const val MIN_ASYNC_CAPTURE_DURATION_SECONDS = 1
         const val DEFAULT_DURATION_SECONDS = 120
         const val MAX_DURATION_SECONDS = 300
 

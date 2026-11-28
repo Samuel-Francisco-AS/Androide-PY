@@ -199,6 +199,27 @@ class CoordinateCaptureControllerTest {
     }
 
     @Test
+    fun asyncCaptureCanUseOneSecondWhileDefaultSessionKeepsFifteenSecondMinimum() {
+        val fixture = Fixture()
+
+        assertEquals(
+            CoordinateCaptureStartResult.INVALID_DURATION,
+            fixture.controller.start("com.example.target", 1)
+        )
+        assertEquals(
+            CoordinateCaptureStartResult.STARTED,
+            fixture.controller.start(
+                "com.example.target",
+                1,
+                minimumDurationSeconds = CoordinateCaptureController.MIN_ASYNC_CAPTURE_DURATION_SECONDS
+            )
+        )
+        assertEquals(1, fixture.controller.snapshot.durationSeconds)
+        fixture.scheduler.advanceBy(1_000L)
+        assertEquals(CoordinateCaptureOutcome.EXPIRED, fixture.controller.snapshot.lastOutcome)
+    }
+
+    @Test
     fun firstTimerUpdateFailureIsDiagnosedAndTriggersTerminalCleanup() {
         val scheduler = FakeScheduler()
         val overlay = FakeOverlay().apply { failUpdate = true }

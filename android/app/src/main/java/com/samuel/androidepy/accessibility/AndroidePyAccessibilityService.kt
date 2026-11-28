@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.WindowManager
@@ -101,6 +102,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
             activeCaptureId = captureId
             (application as? AndroidePyApplication)?.diagnostics?.record("capture.main_task_started", "capture_id=$captureId")
             ensureCaptureController()
+            val captureDeadlineElapsedRealtime = SystemClock.elapsedRealtime() + timeoutMs
             captureTimeoutTask = Runnable {
                 (application as? AndroidePyApplication)?.diagnostics?.record("capture.timeout_callback", "capture_id=$captureId")
                 if (activeCaptureId == captureId) {
@@ -118,6 +120,14 @@ class AndroidePyAccessibilityService : AccessibilityService() {
             }
             captureDelayTask = Runnable {
                 if (activeCaptureId != captureId) return@Runnable
+                val remainingTimeoutMs = captureDeadlineElapsedRealtime - SystemClock.elapsedRealtime()
+                val durationSeconds = remainingTimeoutMs.takeIf { it > 0L }
+                    ?.let(::remainingTimeoutDurationSeconds)
+                if (durationSeconds == null) {
+                    registry.fail(captureId, "expired", "TIMEOUT", "O prazo total da captura expirou antes do início.")
+                    clearCaptureTasks(captureId)
+                    return@Runnable
+                }
                 val target = captureTargetTracker.snapshot()
                 if (target == null) {
                     registry.fail(captureId, "failed", "INVALID_TARGET", "Nenhum aplicativo alvo válido foi identificado.")
@@ -131,11 +141,12 @@ class AndroidePyAccessibilityService : AccessibilityService() {
                 }
                 val start = captureController?.start(
                     targetPackage = target,
-                    durationSeconds = CoordinateCaptureController.DEFAULT_DURATION_SECONDS,
+                    durationSeconds = durationSeconds,
                     onPoint = { name, x, y -> registry.addPoint(captureId, name, x, y) },
                     onRemoveLast = { registry.removeLastPoint(captureId) },
                     onFinish = {},
-                    onTerminal = { outcome, failure -> onCoordinateCaptureTerminal(captureId, target, outcome, failure) }
+                    onTerminal = { outcome, failure -> onCoordinateCaptureTerminal(captureId, target, outcome, failure) },
+                    minimumDurationSeconds = CoordinateCaptureController.MIN_ASYNC_CAPTURE_DURATION_SECONDS
                 ) ?: CoordinateCaptureStartResult.SERVICE_UNAVAILABLE
                 if (start != CoordinateCaptureStartResult.STARTED) {
                     (application as? AndroidePyApplication)?.diagnostics?.record("capture.start_failed", "capture_id=$captureId;reason=$start")
