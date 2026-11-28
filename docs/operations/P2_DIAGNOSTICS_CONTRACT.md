@@ -16,7 +16,7 @@
 
 Watchdog em thread separada agenda heartbeats na main Looper. Atrasos acima de 2.500 ms geram \`main_looper.stalled\` com amostra limitada da stack principal. Não corrige o bloqueio nem prova a instrução causadora. Exceções não tratadas registram tipo, thread e frames limitados antes de delegar ao handler anterior.
 
-A instrumentação cobre ciclo de vida do processo/AccessibilityService, início, timeout e cancelamento da captura, botões do overlay, toque de seleção e operações de anexação/remoção da janela. Não registra texto digitado, coordenadas, nomes de pontos nem mensagens de exceção.
+A instrumentação cobre ciclo de vida do processo/AccessibilityService, início, timeout e cancelamento da captura, botões do overlay, toque de seleção e operações de anexação/remoção da janela. Falhas específicas do lifecycle de captura podem registrar classe da exceção e até 30 frames da stack, sem a mensagem da exceção. Não registra texto digitado, coordenadas, nomes de pontos nem mensagens de exceção.
 
 ## API Python
 
@@ -40,3 +40,15 @@ Em desligamento forçado, linhas já sincronizadas permanecem; eventos ainda na 
 - `./gradlew testDebugUnitTest assembleDebug`: `BUILD SUCCESSFUL in 36s`; 55 tarefas acionáveis (19 executadas, 36 atualizadas).
 - A compilação Kotlin emitiu avisos de depreciação de `Display.defaultDisplay` e `recycle()`, sem falha.
 - Esta evidência não confirma gravação real no MediaStore nem recuperação após reboot no Moto G06. Ver [P2_DIAGNOSTICS_VALIDATION_REPORT.md](P2_DIAGNOSTICS_VALIDATION_REPORT.md).
+
+
+## Instrumentação adicional da remediação B3 — 2026-11-28
+
+Eventos adicionais:
+- `capture.overlay_creation_failed`: classe e frames técnicos da falha de criação;
+- `capture.timer_update_failed`: classe e frames da exceção na atualização do timer;
+- `capture.overlay_deactivation_failed`: falha ao desativar controles terminais;
+- `capture.overlay_removal_failed`: falha de remoção no controlador;
+- `overlay.window_add_failed`, `overlay.remove_failed`, `overlay.window_already_detached` e `overlay.window_detached_during_remove`: detalhes do ciclo de vida da janela.
+
+A formatação compartilhada `diagnosticExceptionDetails()` omite mensagens de exceção e limita a stack a 30 frames; o envelope JSONL limita cada detalhe a 2.000 caracteres. O objetivo é preservar diagnóstico técnico sem registrar dados de interface ou mensagens que possam carregar conteúdo dinâmico.

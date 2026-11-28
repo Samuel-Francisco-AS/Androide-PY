@@ -189,3 +189,50 @@ Não executar os testes físicos 3–15 enquanto a falha crítica do teste 2 nã
 - Merge em `main`: **não realizado**.
 
 A retomada deve começar pela continuação da revisão estática, e não por uma nova tentativa de captura no dispositivo.
+
+
+---
+
+## 8. Atualização posterior — reprodução diagnóstica e remediação (2026-11-28)
+
+Sam confirmou que o overlay voltou a falhar **exatamente da mesma forma visível** que a falha física originalmente documentada. Esta reprodução não substitui nem reclassifica o Teste 2/15; é evidência adicional do mesmo defeito.
+
+### 8.1 Evidência JSONL da reprodução
+
+O arquivo de diagnóstico enviado por Sam contém a seguinte sequência:
+
+- `capture.start_requested` com `timeout_ms=30000`;
+- `capture.controller_start` com `duration_seconds=120`;
+- `overlay.window_attached`;
+- `capture.controller_active`;
+- primeiro `capture.timer_tick`;
+- `capture.controller_terminal` com `outcome=FAILED;failure=INTERNAL_ERROR`;
+- `capture.overlay_removed`, `capture.terminal` e `capture.start_failed`.
+
+A sequência ocorre em aproximadamente 75 ms. Não há `capture.scheduler_rejected` nem `capture.timeout_callback` antes do encerramento. Depois de `capture.start_failed`, o log registra toques e tentativas de Adicionar, Desfazer, Concluir e Cancelar. Mais tarde há novo `app.process_started` e reconexão do AccessibilityService.
+
+A evidência confirma falha imediata no início e interação posterior com a View. Não demonstra congelamento da main Looper nesta reprodução, nem identifica quem iniciou a reinicialização do processo/aparelho.
+
+### 8.2 Diagnóstico atualizado
+
+O controlador tinha dois caminhos para `INTERNAL_ERROR` no primeiro ciclo: exceção em `overlay.updateRemainingSeconds()` ou rejeição do scheduler. A ausência de `capture.scheduler_rejected` torna a exceção de atualização a hipótese prioritária. O log original não preservava stack trace, portanto a classe/linha exata não pode ser afirmada retrospectivamente.
+
+O método de atualização rejeitava a View quando `isAttachedToWindow` ainda era falso, embora `WindowManager.addView()` já tivesse retornado. A implementação passa a separar **aceite/ownership da janela** do estado transitório de anexação da View. A remoção passa a usar `WindowManager.removeViewImmediate()` para que o detach seja executado antes do retorno e verifica a pós-condição; se falhar mantendo a View anexada, o controller permanece em `FAILED` e conserva a referência para retry.
+
+A API Android documenta `removeViewImmediate()` como a variação que invoca imediatamente `onDetachedFromWindow()` antes de retornar; também alerta que seu uso exige cuidado. Nesta implementação ela é restrita ao teardown explícito do overlay de acessibilidade, e a decisão é coberta por uma abstração de lifecycle testável. Fonte: [Android WindowManager API](https://developer.android.com/reference/android/view/WindowManager#removeViewImmediate(android.view.View)).
+
+### 8.3 Correções adicionais incluídas
+
+- Desativação dos controles mutáveis no início do encerramento; Cancelar permanece disponível para retry de remoção.
+- Desfazer só atualiza o contador se o Registry confirmar a remoção.
+- Timeout total passa a definir o tempo restante exibido na seleção B3, descontando a espera inicial; a duração B2 mantém seus limites próprios.
+- Cancelamento assíncrono só é reportado como enfileirado quando `Handler.post()` aceita o callback; fallback local informa explicitamente que não houve despacho.
+- Bridge distingue erro de JSON/argumento de falha interna.
+- Registry mantém até 100 entradas terminais recentes, sem podar sessões em andamento.
+- Diagnósticos de falhas de captura registram classe e frames limitados, sem mensagem de exceção, texto digitado, coordenadas ou nomes de pontos.
+
+### 8.4 Estado após as alterações remotas
+
+As correções e testes foram adicionados à branch `feat/p2-accessibility-automation` em sete commits, sem merge em `main`. A suíte automatizada e o build ainda não foram executados após essas alterações. Não há APK novo validado.
+
+**Estado físico permanece:** Teste 1/15 PASS; Teste 2/15 FAIL; testes 3–15 não executados/bloqueados. Nenhum reteste físico foi realizado após as correções remotas. A B3 continua bloqueada até testes no Fedora, build, revisão do diff e plano de reteste aprovado.

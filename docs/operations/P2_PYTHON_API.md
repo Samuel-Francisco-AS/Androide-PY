@@ -135,7 +135,7 @@ Valida e agenda a captura de um mapa novo, retornando um handle sem aguardar a s
 
 - `name` é obrigatório, não vazio após trim e limitado a 80 caracteres.
 - `delay_ms` define a espera antes da ativação do overlay; zero inicia imediatamente. Limite: 0 a 120.000 ms. A espera é executada nativamente e não bloqueia o worker Python.
-- `timeout_ms` é o prazo total da solicitação de captura, incluindo espera inicial, seleção e conclusão; limite: 1.000 a 300.000 ms. É distinto da duração configurável da sessão B2 (15–300 s, padrão 120 s).
+- `timeout_ms` é o prazo total da solicitação de captura, incluindo espera inicial, seleção e conclusão; limite: 1.000 a 300.000 ms. O tempo visível da seleção B3 é derivado do orçamento monotônico restante quando a espera inicial termina, de modo que não ultrapasse o prazo total. A sessão B2 independente mantém duração configurável de 15–300 s, padrão 120 s.
 - Retorno imediato: objeto `CaptureHandle` Python com `capture_id` UUID. Não é uma operação de espera.
 - O usuário pode selecionar vários pontos, atribuir nomes, substituir/refazer ou remover pontos, concluir ou cancelar.
 - O nome de mapa já existente produz `ScreenError(code="MAP_ALREADY_EXISTS")`; a captura não sobrescreve mapas silenciosamente.

@@ -113,8 +113,14 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 
 | # | Objetivo | Commit |
 |---:|---|---|
-| 1 | Registrar achados e plano antes das alterações de código | criado nesta abertura |
-| 2–10 | Correções, testes e relatório final, agrupados por etapa | pendentes |
+| 1 | Registrar achados e plano antes das alterações de código | `d367280` |
+| 2 | Corrigir estado terminal, atualização do timer e lifecycle do overlay | `02fb290` |
+| 3 | Tornar despacho de cancelamento e erros da Bridge explícitos | `0d1f7db` |
+| 4 | Extrair lifecycle de janela testável e cobrir remoção/retry | `cb46e1b` |
+| 5 | Corrigir callback de desfazer e limitar histórico terminal do Registry | `a2c1649` |
+| 6 | Alinhar timer visual ao prazo total restante e testar limites | `7f949dc` |
+| 7 | Limitar detalhes de exceção aos frames técnicos, sem mensagens | `7b237ca` |
+| 8–10 | Atualização documental, verificação final e eventuais ajustes | pendentes |
 
 ## 8. Estado inicial
 
@@ -126,3 +132,34 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 - [ ] Build.
 - [ ] Revisão final do diff.
 - [ ] Relatório de conclusão e plano de reteste.
+
+
+## 9. Progresso da implementação — 2026-11-28
+
+**Último HEAD registrado nesta atualização:** `7b237ca3a7861d2872edbb62e1df56abe9069ab3`.  
+**Commits utilizados:** 7 de 10 autorizados.  
+**Estado:** correções de código e testes adicionados; execução automatizada/build ainda pendente.
+
+| Achado | Correção implementada | Verificação pendente |
+|---|---|---|
+| A1 — falso sucesso/remoção não confirmada | `OverlayWindowLifecycle` rastreia aceite de `addView` independentemente de `isAttachedToWindow`; remove com `removeViewImmediate`, verifica pós-condição e mantém ownership se falhar | Executar testes JVM e validar no Android real após autorização |
+| A2 — exceção do primeiro timer descartada | removida a verificação transitória de anexação como pré-condição da atualização após `addView` aceito; exceções agora registram classe e frames | Executar teste de falha da primeira atualização; observar log no próximo reteste autorizado |
+| A3 — interface mutável após encerramento | `deactivate()` desativa seleção, campo de nome, adicionar, desfazer e concluir; Cancelar continua habilitado para retry | Teste de integração Android e validação física controlada |
+| A4 — duração interna fixa em 120 s | B3 calcula a duração visível a partir do prazo monotônico total restante, incluindo a espera inicial; B2 mantém mínimo de 15 s e padrão de 120 s | Executar testes de limite e suíte JVM |
+| A5 — cancelamento reportado sem aceite | serviço retorna o resultado de `Handler.post()`; Gateway/Bridge propagam rejeição e distinguem fallback local de solicitação enfileirada | Testes JVM/integração da Bridge |
+| A6 — crescimento do Registry | histórico terminal limitado a 100 entradas; sessões scheduled/active/saving não são removidas pela poda | Executar teste de retenção |
+| A7 — falha interna classificada como payload inválido | Bridge separa JSON/argumentos inválidos de falhas internas | Testes/compilação |
+| A8 — contador de desfazer divergente | callback agora só decrementa o contador visual quando Registry confirma remoção | Executar suíte e validação visual |
+
+### Cobertura adicionada
+
+- `OverlayWindowLifecycleTest`: janela aceita pelo WindowManager é removida mesmo quando a flag de anexação ainda está falsa; falha mantém ownership para retry; pós-condição inválida é rejeitada; falha de add sem anexação não inventa ownership; exceção após detach é tratada como remoção confirmada.
+- `CoordinateCaptureControllerTest`: exceção na primeira atualização com diagnóstico, falha de remoção sem evento de sucesso e retry, duração assíncrona de 1 segundo sem relaxar o mínimo B2.
+- `CoordinateCaptureRegistryTest`: retenção limitada sem evicção de sessão ativa.
+- `CaptureTimeoutTest`: conversão do prazo restante para segundos visíveis, arredondamento para cima e limites.
+
+### Limitações de verificação nesta etapa
+
+A revisão e as alterações foram realizadas via integração GitHub. O ambiente desta sessão não dispõe de checkout local do repositório nem conseguiu resolver `github.com` por rede no container; portanto, **nenhum teste, Gradle ou build foi executado nesta sessão**. Os testes listados acima foram adicionados, não aprovados. A validação real do `WindowManager` continua dependendo do Android.
+
+Não solicitar nem executar teste físico neste estado. A próxima etapa deve obter o checkout atualizado no Fedora, executar a suíte Python e JVM, compilar o APK, revisar o diff completo e só então apresentar plano de reteste. O FAIL original e o bloqueio dos testes 3–15 permanecem inalterados.
