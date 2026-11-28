@@ -233,6 +233,6 @@ A API Android documenta `removeViewImmediate()` como a variação que invoca ime
 
 ### 8.4 Estado após as alterações remotas
 
-As correções e testes foram adicionados à branch `feat/p2-accessibility-automation` em sete commits, sem merge em `main`. A suíte automatizada e o build ainda não foram executados após essas alterações. Não há APK novo validado.
+As correções e testes foram adicionados à branch `feat/p2-accessibility-automation` em oito commits totais (dois documentais e seis de código/testes), sem merge em `main`. A suíte automatizada e o build ainda não foram executados após essas alterações. Não há APK novo validado.
 
 **Estado físico permanece:** Teste 1/15 PASS; Teste 2/15 FAIL; testes 3–15 não executados/bloqueados. Nenhum reteste físico foi realizado após as correções remotas. A B3 continua bloqueada até testes no Fedora, build, revisão do diff e plano de reteste aprovado.

@@ -120,7 +120,9 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 | 5 | Corrigir callback de desfazer e limitar histórico terminal do Registry | `a2c1649` |
 | 6 | Alinhar timer visual ao prazo total restante e testar limites | `7f949dc` |
 | 7 | Limitar detalhes de exceção aos frames técnicos, sem mensagens | `7b237ca` |
-| 8–10 | Atualização documental, verificação final e eventuais ajustes | pendentes |
+| 8 | Registrar reprodução diagnóstica, progresso e semântica atualizada da API | `8cd6645` |
+| 9 | Revisão estática final e ajustes de consistência/testes | em andamento |
+| 10 | Fechamento documental com resultados reais de testes/build e plano físico | pendente |
 
 ## 8. Estado inicial
 

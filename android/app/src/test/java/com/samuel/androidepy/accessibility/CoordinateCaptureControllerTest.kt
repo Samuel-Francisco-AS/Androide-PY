@@ -236,6 +236,7 @@ class CoordinateCaptureControllerTest {
         assertEquals(CoordinateCaptureFailure.INTERNAL_ERROR, controller.snapshot.lastFailure)
         assertEquals(1, overlay.deactivateCount)
         assertEquals(1, overlay.removeCount)
+        assertEquals(listOf("deactivate", "remove"), overlay.calls)
         assertFalse(scheduler.hasPendingTasks())
 
         val failure = diagnostics.first { it.first == "capture.timer_update_failed" }.second.orEmpty()
@@ -375,6 +376,7 @@ class CoordinateCaptureControllerTest {
         var onShow: (() -> Unit)? = null
         var cancelAction: (() -> Unit)? = null
         val updates = mutableListOf<Int>()
+        val calls = mutableListOf<String>()
 
         override fun show(durationSeconds: Int, onCancel: () -> Unit) {
             showCount += 1
@@ -390,9 +392,11 @@ class CoordinateCaptureControllerTest {
 
         override fun deactivate() {
             deactivateCount += 1
+            calls += "deactivate"
         }
 
         override fun remove() {
+            calls += "remove"
             removeCount += 1
             if (failRemoveCount > 0) {
                 failRemoveCount -= 1

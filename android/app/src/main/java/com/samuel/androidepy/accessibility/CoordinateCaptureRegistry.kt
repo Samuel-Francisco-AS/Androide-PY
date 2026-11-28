@@ -134,7 +134,7 @@ class CoordinateCaptureRegistry {
             .filter { it.state in TERMINAL_STATES }
             .map { it.captureId }
         val excess = terminalIds.size - MAX_TERMINAL_ENTRIES
-        if (excess > 0) terminalIds.take(excess).forEach(entries::remove)
+        if (excess > 0) terminalIds.take(excess).forEach { entries.remove(it) }
     }
 
     private companion object {
