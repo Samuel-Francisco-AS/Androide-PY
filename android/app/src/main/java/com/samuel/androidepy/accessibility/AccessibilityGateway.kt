@@ -104,8 +104,7 @@ class AccessibilityGateway(context: Context) {
 
     internal fun startCoordinateMapCapture(captureId: String, delayMs: Long, timeoutMs: Long): Boolean {
         val service = connectedServiceOrNull() ?: return false
-        service.startCoordinateMapCapture(captureId, delayMs, timeoutMs)
-        return true
+        return service.startCoordinateMapCapture(captureId, delayMs, timeoutMs)
     }
 
     internal fun cancelCoordinateMapCapture(captureId: String): Boolean {

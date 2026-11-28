@@ -87,7 +87,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
     }
 
     /** Starts a non-queued capture session and returns immediately after scheduling. */
-    internal fun startCoordinateMapCapture(captureId: String, delayMs: Long, timeoutMs: Long) {
+    internal fun startCoordinateMapCapture(captureId: String, delayMs: Long, timeoutMs: Long): Boolean {
         (application as? AndroidePyApplication)?.diagnostics?.record("capture.start_requested", "capture_id=$captureId;delay_ms=$delayMs;timeout_ms=$timeoutMs")
         val accepted = mainHandler.post {
             val registry = (application as? AndroidePyApplication)?.coordinateCaptureRegistry
@@ -166,6 +166,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
                 captureId, "failed", "SERVICE_DISCONNECTED", "A thread principal não aceitou a solicitação."
             )
         }
+        return accepted
     }
 
     internal fun cancelCoordinateMapCapture(captureId: String): Boolean {

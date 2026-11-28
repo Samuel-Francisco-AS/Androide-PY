@@ -121,8 +121,8 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 | 6 | Alinhar timer visual ao prazo total restante e testar limites | `7f949dc` |
 | 7 | Limitar detalhes de exceção aos frames técnicos, sem mensagens | `7b237ca` |
 | 8 | Registrar reprodução diagnóstica, progresso e semântica atualizada da API | `8cd6645` |
-| 9 | Revisão estática final e ajustes de consistência/testes | em andamento |
-| 10 | Fechamento documental com resultados reais de testes/build e plano físico | pendente |
+| 9 | Revisão estática e ajustes de consistência/testes/privacy | `9ed0577` |
+| 10 | Propagar aceite de início, completar evento de remoção e fechar relatório remoto | commit desta atualização |
 
 ## 8. Estado inicial
 
@@ -138,8 +138,8 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 
 ## 9. Progresso da implementação — 2026-11-28
 
-**Último HEAD registrado nesta atualização:** `7b237ca3a7861d2872edbb62e1df56abe9069ab3`.  
-**Commits utilizados:** 7 de 10 autorizados.  
+**Último HEAD registrado nesta atualização:** `9ed0577abeef7dd578bd9920e15a45657c7b16fe`.  
+**Commits utilizados antes do fechamento:** 9 de 10 autorizados.  
 **Estado:** correções de código e testes adicionados; execução automatizada/build ainda pendente.
 
 | Achado | Correção implementada | Verificação pendente |
@@ -165,3 +165,14 @@ Teto autorizado: 10 commits nesta implementação, incluindo este documento inic
 A revisão e as alterações foram realizadas via integração GitHub. O ambiente desta sessão não dispõe de checkout local do repositório nem conseguiu resolver `github.com` por rede no container; portanto, **nenhum teste, Gradle ou build foi executado nesta sessão**. Os testes listados acima foram adicionados, não aprovados. A validação real do `WindowManager` continua dependendo do Android.
 
 Não solicitar nem executar teste físico neste estado. A próxima etapa deve obter o checkout atualizado no Fedora, executar a suíte Python e JVM, compilar o APK, revisar o diff completo e só então apresentar plano de reteste. O FAIL original e o bloqueio dos testes 3–15 permanecem inalterados.
+
+
+## 10. Fechamento da intervenção remota — 2026-11-28
+
+A revisão final encontrou e corrigiu duas inconsistências de contrato:
+- O método nativo de início agora retorna se o callback foi aceito pela main Handler; Gateway propaga esse resultado e a Bridge consulta o estado atual do Registry em vez de sempre devolver `state=scheduled` quando o despacho foi rejeitado.
+- O overlay registra explicitamente `overlay.remove_requested` antes de solicitar a remoção, preservando a trilha de auditoria junto a `overlay.window_removed` ou `overlay.remove_failed`.
+
+O diff foi conferido contra o HEAD inicial e permanece restrito ao fluxo B3, seus testes e documentos operacionais. O limite de 10 commits foi atingido; nenhuma alteração adicional será feita nesta intervenção. O commit de fechamento é o HEAD remoto final da branch.
+
+**Limite importante:** o fechamento remoto não equivale a aprovação técnica final. Testes JVM/Python, Gradle e build continuam sem execução nesta sessão. O procedimento VERIFICA/CONFIRMA precisa ser concluído no Fedora com o checkout atualizado antes de qualquer APK ser instalado ou teste físico solicitado.

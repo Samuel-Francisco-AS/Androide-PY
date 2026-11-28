@@ -233,6 +233,13 @@ A API Android documenta `removeViewImmediate()` como a variação que invoca ime
 
 ### 8.4 Estado após as alterações remotas
 
-As correções e testes foram adicionados à branch `feat/p2-accessibility-automation` em oito commits totais (dois documentais e seis de código/testes), sem merge em `main`. A suíte automatizada e o build ainda não foram executados após essas alterações. Não há APK novo validado.
+As correções e testes foram adicionados à branch `feat/p2-accessibility-automation` em dez commits totais, dentro do teto autorizado, sem merge em `main`. A suíte automatizada e o build ainda não foram executados após essas alterações. Não há APK novo validado.
 
 **Estado físico permanece:** Teste 1/15 PASS; Teste 2/15 FAIL; testes 3–15 não executados/bloqueados. Nenhum reteste físico foi realizado após as correções remotas. A B3 continua bloqueada até testes no Fedora, build, revisão do diff e plano de reteste aprovado.
+
+
+### 8.5 Fechamento remoto — limite de commits
+
+A intervenção foi encerrada no commit HEAD final remoto da branch `feat/p2-accessibility-automation`, totalizando 10 commits desde o HEAD inicial de referência. O início da captura agora propaga a aceitação de despacho da main Handler e a Bridge devolve o estado observado no Registry; a instrumentação também registra `overlay.remove_requested` antes da operação de remoção.
+
+Este fechamento é de implementação remota, não de validação. Testes automatizados e build permanecem pendentes de execução no Fedora. Nenhum APK foi gerado/validado nesta sessão e nenhum reteste físico foi realizado.

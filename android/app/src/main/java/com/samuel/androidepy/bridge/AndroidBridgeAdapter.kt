@@ -206,10 +206,11 @@ class AndroidBridgeAdapter(context: Context) {
         if (duplicate) return bridgeError("MAP_ALREADY_EXISTS", "Já existe um mapa com esse nome.", requestId)
         val captureId = app.coordinateCaptureRegistry.create(name)
         if (!app.accessibilityGateway.startCoordinateMapCapture(captureId, delay, timeout)) {
-            app.coordinateCaptureRegistry.fail(captureId, "failed", "SERVICE_DISCONNECTED", "O serviço não está conectado.")
+            app.coordinateCaptureRegistry.fail(captureId, "failed", "SERVICE_DISCONNECTED", "O serviço não aceitou a solicitação.")
         }
+        val state = app.coordinateCaptureRegistry.state(captureId) ?: "failed"
         JSONObject().put("ok", true).put("request_id", requestId)
-            .put("result", JSONObject().put("capture_id", captureId).put("state", "scheduled")).toString()
+            .put("result", JSONObject().put("capture_id", captureId).put("state", state)).toString()
         } catch (_: org.json.JSONException) {
             bridgeError("INVALID_REQUEST", "A solicitação de captura é inválida.")
         } catch (_: IllegalArgumentException) {

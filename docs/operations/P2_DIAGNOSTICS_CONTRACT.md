@@ -49,6 +49,6 @@ Eventos adicionais:
 - `capture.timer_update_failed`: classe e frames da exceção na atualização do timer;
 - `capture.overlay_deactivation_failed`: falha ao desativar controles terminais;
 - `capture.overlay_removal_failed`: falha de remoção no controlador;
-- `overlay.window_add_failed`, `overlay.remove_failed`, `overlay.window_already_detached` e `overlay.window_detached_during_remove`: detalhes do ciclo de vida da janela.
+- `overlay.window_add_failed`, `overlay.remove_requested`, `overlay.window_removed`, `overlay.remove_failed`, `overlay.window_already_detached` e `overlay.remove_no_owned_window`: detalhes do ciclo de vida da janela.
 
 A formatação compartilhada `diagnosticExceptionDetails()` omite mensagens de exceção e limita a stack a 30 frames; o envelope JSONL limita cada detalhe a 2.000 caracteres. O objetivo é preservar diagnóstico técnico sem registrar dados de interface ou mensagens que possam carregar conteúdo dinâmico.

@@ -320,6 +320,7 @@ internal class CaptureOverlayController(
             return
         }
 
+        record("overlay.remove_requested")
         try {
             val removed = windowLifecycle.remove(view)
             if (removed) record("overlay.window_removed")
