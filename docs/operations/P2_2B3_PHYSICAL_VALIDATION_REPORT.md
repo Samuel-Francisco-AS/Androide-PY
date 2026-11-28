@@ -243,3 +243,55 @@ As correções e testes foram adicionados à branch `feat/p2-accessibility-autom
 A intervenção foi encerrada no commit HEAD final remoto da branch `feat/p2-accessibility-automation`, totalizando 10 commits desde o HEAD inicial de referência. O início da captura agora propaga a aceitação de despacho da main Handler e a Bridge devolve o estado observado no Registry; a instrumentação também registra `overlay.remove_requested` antes da operação de remoção.
 
 Este fechamento é de implementação remota, não de validação. Testes automatizados e build permanecem pendentes de execução no Fedora. Nenhum APK foi gerado/validado nesta sessão e nenhum reteste físico foi realizado.
+
+
+---
+
+## 9. Reteste físico após remediação — 2026-11-28
+
+**Dispositivo:** Moto G06 — Android 15 / API 35  
+**Responsável pela execução:** Sam  
+**Origem da evidência:** relato direto do usuário e consulta posterior pela API Python no próprio dispositivo.
+
+### 9.1 Resultado do reteste do caso 2/15
+
+O reteste do fluxo de captura foi executado após as correções e a instalação do APK atualizado. Os resultados observados:
+
+- O módulo de diagnóstico iniciou e registrou eventos.
+- O overlay foi apresentado corretamente.
+- Em uma sessão com prazo de 30 segundos, a contagem regressiva avançou até zero; o overlay encerrou automaticamente e devolveu o controle da tela.
+- Durante a seleção, os toques foram capturados como coordenadas.
+- **Cancelar:** encerrou o overlay.
+- **Adicionar ponto:** funcionou e habilitou a ação Concluir.
+- **Concluir:** encerrou a sessão quando havia ao menos um ponto registrado.
+- **Desfazer:** após adicionar um ponto, o contador passou de 1 para 0.
+- Ao concluir uma captura sem pontos, nenhum mapa vazio foi encontrado pela consulta posterior à API Python, comportamento esperado pelo contrato.
+- Em uma captura concluída com ponto, `list_coordinate_maps()` e `get_coordinate_map()` recuperaram o mapa pelo nome registrado e os campos `x_px`, `y_px`, `x_normalized` e `y_normalized`. Isso confirma persistência e leitura dos dados no dispositivo.
+
+### 9.2 Classificação
+
+**Reteste do caso 2/15: PASS**, limitado aos comportamentos acima efetivamente exercitados.
+
+O resultado histórico original do Teste 2/15 permanece **FAIL** e não é reclassificado retroativamente. O reteste bem-sucedido é uma nova evidência após a remediação, para o mesmo caso de teste; não aumenta o total planejado de 15 testes.
+
+### 9.3 Matriz de evidências deste reteste
+
+| Comportamento | Resultado |
+|---|---|
+| Diagnóstico inicia e registra eventos | PASS |
+| Overlay abre | PASS |
+| Timer visual decrementa | PASS |
+| Expiração encerra o overlay | PASS |
+| Toques geram coordenadas | PASS |
+| Cancelar encerra o overlay | PASS |
+| Adicionar ponto | PASS |
+| Concluir com ponto | PASS |
+| Desfazer último ponto (1 → 0) | PASS |
+| Concluir sem pontos não persiste mapa vazio | PASS |
+| Mapa concluído é recuperável pela API Python | PASS |
+
+### 9.4 Limites que permanecem
+
+Este reteste não comprova por si só todos os critérios da bateria B3. Permanecem sem evidência física nesta sessão: seleção de múltiplos pontos em um mesmo mapa, desfazer entre vários pontos, nomes duplicados/validação de nomes, colisão de mapas, exclusão de mapas e cascata no SQLite real, reprojeção em contexto de display diferente e execução de `tap_point`. Também não se deve marcar os demais casos 3–15 como aprovados sem executar seus critérios específicos.
+
+**Estado:** o reteste do caso 2/15 está aprovado no escopo descrito. A bateria física B3 continua parcial; os casos ainda não executados permanecem pendentes/bloqueados conforme seus critérios.
