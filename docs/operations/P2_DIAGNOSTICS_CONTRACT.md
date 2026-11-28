@@ -32,3 +32,11 @@ print(status["log_directory"], status["log_file_name"])
 ## Limites e validação
 
 Em desligamento forçado, linhas já sincronizadas permanecem; eventos ainda na fila podem não ser gravados. Se MediaStore falhar, usa armazenamento privado. A validação de escrita, recuperação após reboot e visibilidade no gerenciador de arquivos ainda exige build e teste no Moto G06; esta implementação remota não é evidência física.
+
+
+## Validação automatizada no Fedora — 2026-11-28
+
+- 32 testes Python passaram (`Ran 32 tests`; `OK`), incluindo os quatro testes de `mobile.diagnostics`.
+- `./gradlew testDebugUnitTest assembleDebug`: `BUILD SUCCESSFUL in 36s`; 55 tarefas acionáveis (19 executadas, 36 atualizadas).
+- A compilação Kotlin emitiu avisos de depreciação de `Display.defaultDisplay` e `recycle()`, sem falha.
+- Esta evidência não confirma gravação real no MediaStore nem recuperação após reboot no Moto G06. Ver [P2_DIAGNOSTICS_VALIDATION_REPORT.md](P2_DIAGNOSTICS_VALIDATION_REPORT.md).

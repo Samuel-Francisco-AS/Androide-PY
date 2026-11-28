@@ -860,3 +860,15 @@ A revisão estática dos arquivos `CaptureOverlayController.kt`, `CoordinateCapt
 5. Os testes JVM usam overlay falso e não exercitam Views, WindowManager ou dispatch de toque real.
 
 Nenhuma alteração de código foi feita nesta etapa. A causa raiz continua aberta; a validação física está bloqueada e os testes 3–15 não devem ser executados até correção e reteste controlado. Os detalhes, limitações de evidência e próximos passos estão em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
+
+
+## 3.25 P2 — Validação automatizada do diagnóstico persistente — 2026-11-28
+
+Sam sincronizou a branch `feat/p2-accessibility-automation` do commit `163b890` até `e9ce93f` com `git pull --ff-only` e executou os testes Python e o Gradle no Fedora.
+
+- **Python:** `python3.13 -m unittest discover ...` — 32 testes aprovados, 0 falhas e 0 erros (`Ran 32 tests`; `OK`). Os quatro testes de `mobile.diagnostics` passaram, assim como os testes existentes de `mobile`, runner e `mobile.screen`.
+- **JVM + build:** `./gradlew testDebugUnitTest assembleDebug` — `BUILD SUCCESSFUL in 36s`; 55 tarefas acionáveis (19 executadas, 36 atualizadas). `compileDebugKotlin`, `testDebugUnitTest` e `assembleDebug` concluíram sem falha.
+- **Avisos:** depreciações de `Display.defaultDisplay` nas linhas 244/256 de `AndroidePyAccessibilityService.kt` e linha 296 de `AndroidBridgeAdapter.kt`, além de `recycle()` nas linhas 643/644 de `AndroidePyAccessibilityService.kt`. Não impediram o build.
+- **Artefato:** o comando inclui `assembleDebug`; não foram fornecidos hash nem tamanho do APK nesta execução.
+
+Os resultados comprovam testes automatizados e build no Fedora, mas não instalação ou execução no Moto G06, criação do documento MediaStore, gravação durante overlay nem recuperação após reboot. A validação física do módulo de diagnóstico permanece pendente. A falha física B3 registrada em 3.24 continua aberta e os testes físicos 3–15 permanecem bloqueados até correção e reteste controlado. Evidências completas em [P2_DIAGNOSTICS_VALIDATION_REPORT.md](P2_DIAGNOSTICS_VALIDATION_REPORT.md).

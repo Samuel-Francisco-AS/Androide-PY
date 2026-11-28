@@ -679,5 +679,16 @@ A implementação inicial de `mobile.diagnostics` foi adicionada à branch de tr
 - Código e contrato: [P2_DIAGNOSTICS_CONTRACT.md](P2_DIAGNOSTICS_CONTRACT.md).
 - API Python: `mobile.diagnostics.get_status()` e `get_recent_events()`.
 - Testes adicionados: cobertura host da API Python e teste JVM dos eventos de timer/terminal do controller.
-- **Estado de verificação:** testes e build ainda não executados nesta sessão remota; recuperação após reboot e acesso pelo gerenciador de arquivos dependem de validação física no Moto G06.
+- **Validação automatizada em 2026-11-28:** Sam reportou 32 testes Python aprovados; `./gradlew testDebugUnitTest assembleDebug` concluiu com `BUILD SUCCESSFUL in 36s` (55 tarefas: 19 executadas, 36 atualizadas). Foram emitidos avisos de depreciação de `Display.defaultDisplay` e `recycle()`, sem falha. Ver `P2_DIAGNOSTICS_VALIDATION_REPORT.md`.
+- **Pendente:** instalação/execução no Moto G06, criação e escrita real no MediaStore, recuperação do JSONL após reboot e observação do watchdog em uma sessão física controlada.
 - Esta implementação não corrige a falha B3 do overlay; seu objetivo é produzir evidências persistentes para a próxima investigação.
+
+
+## 15. Validação local do diagnóstico persistente — 2026-11-28
+
+Sam sincronizou a branch até `e9ce93f` e reportou:
+- Python: 32 testes aprovados, sem falhas/erros.
+- Gradle: `testDebugUnitTest assembleDebug` com `BUILD SUCCESSFUL in 36s`, 55 tarefas (19 executadas, 36 atualizadas).
+- Avisos de depreciação: `Display.defaultDisplay` e `recycle()`; não bloquearam a compilação.
+
+A evidência valida testes automatizados e build no Fedora. A validação física do logger persistente no Moto G06 continua pendente. A falha B3 original não foi resolvida por esta execução; testes físicos 3–15 continuam bloqueados.
