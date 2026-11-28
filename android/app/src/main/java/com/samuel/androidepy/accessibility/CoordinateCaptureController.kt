@@ -50,7 +50,7 @@ internal interface CoordinateCaptureOverlay {
     fun showSelection(
         durationSeconds: Int,
         onPoint: (String, Int, Int) -> Boolean,
-        onRemoveLast: () -> Unit,
+        onRemoveLast: () -> Boolean,
         onFinish: () -> Unit,
         onCancel: () -> Unit
     ) = show(durationSeconds, onCancel)

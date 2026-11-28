@@ -176,3 +176,15 @@ A revisão final encontrou e corrigiu duas inconsistências de contrato:
 O diff foi conferido contra o HEAD inicial e permanece restrito ao fluxo B3, seus testes e documentos operacionais. O limite de 10 commits foi atingido; nenhuma alteração adicional será feita nesta intervenção. O commit de fechamento é o HEAD remoto final da branch.
 
 **Limite importante:** o fechamento remoto não equivale a aprovação técnica final. Testes JVM/Python, Gradle e build continuam sem execução nesta sessão. O procedimento VERIFICA/CONFIRMA precisa ser concluído no Fedora com o checkout atualizado antes de qualquer APK ser instalado ou teste físico solicitado.
+
+
+## 11. Verificação no Fedora e correção de compilação — 2026-11-28
+
+O usuário executou a suíte Python após sincronizar o HEAD remoto: **32 testes passaram**. A etapa Gradle falhou em `compileDebugKotlin` com dois erros relacionados ao mesmo contrato:
+
+- `CaptureOverlayController.showSelection` não sobrescrevia a declaração da interface porque a interface ainda declarava `onRemoveLast: () -> Unit`, enquanto a implementação já recebia `() -> Boolean`.
+- A chamada do controlador propagava `() -> Boolean` para a interface que ainda esperava `() -> Unit`.
+
+Correção aplicada nesta atualização: alinhar a assinatura de `CoordinateCaptureOverlay.showSelection` para `() -> Boolean`. Isso preserva a confirmação de remoção do Registry; não se deve descartar o retorno convertendo o callback para `Unit`.
+
+**Resultado ainda pendente:** os testes JVM e a build Android precisam ser executados novamente após esta correção. O erro observado foi de compilação Kotlin, não evidência de falha de configuração do Gradle. Nenhum APK validado ou teste físico autorizado por esta atualização.
