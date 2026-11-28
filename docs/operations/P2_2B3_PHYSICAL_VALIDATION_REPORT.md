@@ -295,3 +295,31 @@ O resultado histórico original do Teste 2/15 permanece **FAIL** e não é recla
 Este reteste não comprova por si só todos os critérios da bateria B3. Permanecem sem evidência física nesta sessão: seleção de múltiplos pontos em um mesmo mapa, desfazer entre vários pontos, nomes duplicados/validação de nomes, colisão de mapas, exclusão de mapas e cascata no SQLite real, reprojeção em contexto de display diferente e execução de `tap_point`. Também não se deve marcar os demais casos 3–15 como aprovados sem executar seus critérios específicos.
 
 **Estado:** o reteste do caso 2/15 está aprovado no escopo descrito. A bateria física B3 continua parcial; os casos ainda não executados permanecem pendentes/bloqueados conforme seus critérios.
+
+
+---
+
+## 10. Bateria física complementar para encerramento da B3 — 2026-11-28
+
+Por decisão de Sam, foram formalizados cinco testes físicos complementares no checklist operacional (seção 3.26). A execução será realizada no Moto G06 — Android 15/API 35 — após conferência do APK/HEAD e das condições de segurança.
+
+| ID | Teste | Critério principal de aprovação | Estado |
+|---|---|---|---|
+| B3-PF-01 | Captura/persistência de múltiplos pontos | Pelo menos três pontos nomeados persistem uma única vez com coordenadas corretas | PENDENTE |
+| B3-PF-02 | Desfazer vários pontos | Duas ações de undo removem os dois últimos; somente o ponto restante persiste | PENDENTE |
+| B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | PENDENTE |
+| B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | PENDENTE |
+| B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
+
+### 10.1 Regras e pré-condições
+
+- Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
+- Não usar ADB. Para B3-PF-04, definir previamente um método seguro sem ADB para comprovar a remoção das linhas filhas no SQLite real. Se isso exigir instrumentação ou mudança de código não existente, interromper e solicitar decisão antes de implementá-la.
+- Antes de qualquer instalação que possa acionar a migração destrutiva Room schema 2 → 3, comunicar novamente o risco de perda do banco local e confirmar a autorização para a instalação específica.
+- Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
+- Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
+
+### 10.2 Critério de fechamento
+
+B3-PF-01 a B3-PF-05 devem ser executados e aprovados individualmente, com evidências registradas. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado. A P2.2-B permanece **ABERTA** até a aprovação dos cinco testes, a conferência da matriz completa e o registro final de encerramento por Sam.
+
