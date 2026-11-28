@@ -86,8 +86,12 @@ internal class HandlerCoordinateCaptureScheduler(
  */
 internal class CoordinateCaptureController(
     private val overlay: CoordinateCaptureOverlay,
-    private val scheduler: CoordinateCaptureScheduler
+    private val scheduler: CoordinateCaptureScheduler,
+    private val onDiagnostic: (String, String?) -> Unit = { _, _ -> }
 ) {
+    private fun diagnostic(event: String, detail: String? = null) {
+        try { onDiagnostic(event, detail) } catch (_: Exception) { /* Diagnostics must never alter capture behavior. */ }
+    }
     private var state = CoordinateCaptureState.IDLE
     private var targetPackage: String? = null
     private var durationSeconds: Int? = null
@@ -129,6 +133,7 @@ internal class CoordinateCaptureController(
             ?: return CoordinateCaptureStartResult.INVALID_TARGET
 
         state = CoordinateCaptureState.STARTING
+        diagnostic("capture.controller_start", "duration_seconds=$durationSeconds")
         this.targetPackage = normalizedTarget
         this.durationSeconds = durationSeconds
         remainingSeconds = durationSeconds
@@ -160,6 +165,7 @@ internal class CoordinateCaptureController(
         val durationMs = durationSeconds * MILLIS_PER_SECOND
         deadlineElapsedRealtime = scheduler.elapsedRealtime() + durationMs
         state = CoordinateCaptureState.ACTIVE
+        diagnostic("capture.controller_active", "duration_seconds=$durationSeconds")
         if (!updateTimerAndSchedule(sessionGeneration)) {
             return CoordinateCaptureStartResult.INTERNAL_ERROR
         }
@@ -242,6 +248,9 @@ internal class CoordinateCaptureController(
         val nextRemaining = ((remainingMs + MILLIS_PER_SECOND - 1L) /
             MILLIS_PER_SECOND).toInt()
         remainingSeconds = nextRemaining
+        if (nextRemaining % 10 == 0 || nextRemaining <= 5) {
+            diagnostic("capture.timer_tick", "remaining_seconds=$nextRemaining")
+        }
         try {
             overlay.updateRemainingSeconds(nextRemaining)
         } catch (_: Exception) {
@@ -256,6 +265,7 @@ internal class CoordinateCaptureController(
         tickTask = task
         val delay = minOf(TIMER_REFRESH_MS, remainingMs)
         if (!scheduler.postDelayed(task, delay)) {
+            diagnostic("capture.scheduler_rejected", "delay_ms=$delay")
             finish(
                 CoordinateCaptureOutcome.FAILED,
                 CoordinateCaptureFailure.INTERNAL_ERROR

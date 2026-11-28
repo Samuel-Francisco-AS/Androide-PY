@@ -54,7 +54,10 @@ class AndroidePyAccessibilityService : AccessibilityService() {
         if (captureController == null) {
             captureController = CoordinateCaptureController(
                 overlay = CaptureOverlayController(this),
-                scheduler = HandlerCoordinateCaptureScheduler(mainHandler)
+                scheduler = HandlerCoordinateCaptureScheduler(mainHandler),
+                onDiagnostic = { event, detail ->
+                    (application as? AndroidePyApplication)?.diagnostics?.record(event, detail)
+                }
             )
         }
     }
