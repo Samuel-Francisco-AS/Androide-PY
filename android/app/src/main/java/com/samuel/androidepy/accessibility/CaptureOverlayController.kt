@@ -135,7 +135,7 @@ internal class CaptureOverlayController(
     override fun showSelection(
         durationSeconds: Int,
         onPoint: (String, Int, Int) -> Boolean,
-        onRemoveLast: () -> Unit,
+        onRemoveLast: () -> Boolean,
         onFinish: () -> Unit,
         onCancel: () -> Unit
     ) {
@@ -315,6 +315,7 @@ internal class CaptureOverlayController(
 
     override fun remove() {
         val view = overlayView ?: run {
+            clearReferences()
             record("overlay.remove_no_owned_window")
             return
         }

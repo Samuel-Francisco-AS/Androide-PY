@@ -66,6 +66,25 @@ class CoordinateCaptureRegistryTest {
     }
 
     @Test
+    fun terminalHistoryIsBoundedWithoutEvictingActiveSessions() {
+        val registry = CoordinateCaptureRegistry()
+        val activeId = registry.create("active")
+        assertTrue(registry.activate(activeId))
+
+        val terminalIds = mutableListOf<String>()
+        repeat(110) { index ->
+            val id = registry.create("terminal-$index")
+            assertTrue(registry.activate(id))
+            assertTrue(registry.cancelLocally(id))
+            terminalIds += id
+        }
+
+        assertTrue(registry.isKnown(activeId))
+        assertFalse(registry.isKnown(terminalIds.first()))
+        assertTrue(registry.isKnown(terminalIds.last()))
+    }
+
+    @Test
     fun savingStateCannotBeCancelledAndCompletesOnlyAfterPersistence() {
         val registry = CoordinateCaptureRegistry()
         val id = registry.create("Principal")

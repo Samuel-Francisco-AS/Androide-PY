@@ -26,6 +26,7 @@ class CoordinateCaptureRegistry {
     private val entries = linkedMapOf<String, Entry>()
 
     internal fun create(name: String): String = synchronized(lock) {
+        pruneTerminalEntries()
         val id = UUID.randomUUID().toString()
         entries[id] = Entry(id, name)
         id
@@ -76,6 +77,7 @@ class CoordinateCaptureRegistry {
                 it.result = JSONObject(result.toString())
             }
         }
+        pruneTerminalEntries()
     }
 
     internal fun state(id: String): String? = synchronized(lock) { entries[id]?.state }
@@ -89,6 +91,7 @@ class CoordinateCaptureRegistry {
                     it.message = message
                 }
             }
+            pruneTerminalEntries()
         }
 
     internal fun statusJson(id: String): String = synchronized(lock) {
@@ -119,10 +122,25 @@ class CoordinateCaptureRegistry {
         entry.errorCode = "CANCELLED"
         entry.message = "A captura foi cancelada."
         entry.points.clear()
+        pruneTerminalEntries()
         true
     }
 
     internal fun isKnown(id: String): Boolean = synchronized(lock) { entries.containsKey(id) }
+
+    /** Keep a bounded history without evicting sessions that can still change state. */
+    private fun pruneTerminalEntries() {
+        val terminalIds = entries.values
+            .filter { it.state in TERMINAL_STATES }
+            .map { it.captureId }
+        val excess = terminalIds.size - MAX_TERMINAL_ENTRIES
+        if (excess > 0) terminalIds.take(excess).forEach(entries::remove)
+    }
+
+    private companion object {
+        const val MAX_TERMINAL_ENTRIES = 100
+        val TERMINAL_STATES = setOf("completed", "cancelled", "expired", "failed")
+    }
 
     internal fun summaryJson(items: List<JSONObject>): String =
         JSONObject().put("ok", true).put("result", JSONArray(items)).toString()

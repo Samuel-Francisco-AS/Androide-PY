@@ -303,7 +303,7 @@ class CoordinateCaptureControllerTest {
                 "com.example.target",
                 60,
                 onPoint = { _, _, _ -> true },
-                onRemoveLast = {},
+                onRemoveLast = { true },
                 onFinish = {},
                 onTerminal = { outcome, failure -> terminal = outcome to failure }
             )
