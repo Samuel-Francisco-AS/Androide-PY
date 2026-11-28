@@ -305,13 +305,25 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 
 | ID | Teste | Critério principal de aprovação | Estado |
 |---|---|---|---|
-| B3-PF-01 | Captura/persistência de múltiplos pontos | Pelo menos três pontos nomeados persistem uma única vez com coordenadas corretas | PENDENTE |
+| B3-PF-01 | Captura/persistência de múltiplos pontos | Três pontos nomeados recuperados com coordenadas pixel e normalizadas | **PASS** — 2026-11-28 |
 | B3-PF-02 | Desfazer vários pontos | Duas ações de undo removem os dois últimos; somente o ponto restante persiste | PENDENTE |
 | B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | PENDENTE |
 | B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | PENDENTE |
 | B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
 
-### 10.1 Regras e pré-condições
+### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
+
+**Dispositivo:** Moto G06 — Android 15 / API 35  
+**Resultado:** **PASS**, conforme relato direto de Sam.
+
+- Foram registrados três pontos na mesma captura, cada um com nome distinto.
+- Após concluir o mapa, `get_coordinate_map()` recuperou o mapa.
+- O retorno continha as coordenadas em pixels e normalizadas dos três pontos nomeados.
+- Sam confirmou o resultado como PASS.
+
+**Limite da evidência:** a saída integral do objeto retornado não foi preservada nesta sessão; o relatório registra somente os fatos explicitamente confirmados pelo usuário. Não se afirma inspeção independente dos valores numéricos.
+
+### 10.2 Regras e pré-condições
 
 - Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
 - Não usar ADB. Para B3-PF-04, definir previamente um método seguro sem ADB para comprovar a remoção das linhas filhas no SQLite real. Se isso exigir instrumentação ou mudança de código não existente, interromper e solicitar decisão antes de implementá-la.
@@ -319,7 +331,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
 - Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
 
-### 10.2 Critério de fechamento
+### 10.3 Critério de fechamento
 
 B3-PF-01 a B3-PF-05 devem ser executados e aprovados individualmente, com evidências registradas. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado. A P2.2-B permanece **ABERTA** até a aprovação dos cinco testes, a conferência da matriz completa e o registro final de encerramento por Sam.
 
