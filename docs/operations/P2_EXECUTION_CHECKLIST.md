@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25 e no relatório físico. Testes 3–15 permanecem não executados; a verificação da FK/cascata em SQLite real e demais critérios integrados ainda precisa ser concluída. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
+**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01 a B3-PF-05 foi definida na seção 3.26 e permanece pendente. A P2.2-B só poderá ser fechada após execução, evidência e aprovação dos cinco testes, além da conferência final dos registros. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -714,4 +714,67 @@ Sam executou no Moto G06 (Android 15/API 35) o reteste do caso 2/15 após a reme
 **Matriz física atual:** Teste 1/15 PASS; Teste 2/15 original FAIL com reteste posterior PASS; testes 3–15 permanecem não executados até que seus critérios individuais sejam exercitados. Não marcar a B3 inteira como concluída.
 
 **Limites deste reteste:** não foram demonstrados múltiplos pontos no mesmo mapa, desfazer entre vários pontos, nomes duplicados/validação de nomes, colisão de mapas, exclusão/cascata em SQLite real, reprojeção para outro contexto de display ou execução física de `tap_point`. O detalhamento foi acrescentado ao relatório [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
+
+
+
+## 3.26 P2.2-B3 — Bateria física complementar de encerramento — 2026-11-28
+
+Sam definiu esta bateria como o conjunto final de verificações físicas específicas que faltam para o fechamento da B3. Executar no Moto G06 (Android 15/API 35), com o APK correspondente ao HEAD revisado da branch. Os cinco casos abaixo são novos critérios complementares; não reclassificam resultados históricos nem aprovam automaticamente os casos não executados da matriz anterior.
+
+**Regra de execução:** executar um caso por vez, registrar resultado observado e evidência, e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto. Não marcar PASS por inferência. Não usar ADB. Antes de qualquer instalação que possa acionar migração destrutiva Room, comunicar novamente o risco de perda do banco local e confirmar que a autorização prévia ainda se aplica ao APK/instalação pretendidos.
+
+### B3-PF-01 — Captura e persistência de múltiplos pontos
+
+- [ ] Iniciar uma captura e registrar pelo menos três pontos com nomes distintos em posições seguras e reconhecíveis.
+- [ ] Concluir o mapa e recuperar os dados por `list_coordinate_maps()` e `get_coordinate_map(nome)`.
+- [ ] Confirmar que os três pontos aparecem uma única vez, com seus nomes e coordenadas em pixels/normalizadas.
+- **PASS:** mapa concluído contém exatamente os pontos adicionados, sem perda, duplicação ou troca de nome/coordenada.
+
+### B3-PF-02 — Desfazer vários pontos
+
+- [ ] Iniciar nova captura e adicionar pelo menos três pontos distintos.
+- [ ] Acionar Desfazer duas vezes; confirmar a sequência do contador (3 → 2 → 1) e que cada ação remove o último ponto adicionado.
+- [ ] Concluir o mapa restante e recuperá-lo pela API Python.
+- [ ] Confirmar que somente o primeiro ponto permanece persistido.
+- [ ] Como verificação de limite, tentar Desfazer quando não houver ponto removível, se a interface permitir; não deve haver contador negativo nem mutação indevida.
+- **PASS:** interface, Registry e persistência concordam; nenhum ponto desfeito reaparece.
+
+### B3-PF-03 — Rejeição de nomes duplicados
+
+- [ ] Em um mesmo mapa, tentar adicionar dois pontos com o mesmo nome, respeitando exatamente a regra de normalização/case definida pelo contrato.
+- [ ] Confirmar que a segunda inclusão é rejeitada de forma clara e que o primeiro ponto permanece intacto.
+- [ ] Verificar também a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original.
+- [ ] Consultar os mapas e pontos pela API Python após a tentativa.
+- **PASS:** duplicidades são rejeitadas conforme o contrato, sem sobrescrita, perda ou duplicação de dados; o estado da captura continua consistente.
+- **Preparação:** antes de executar, conferir no contrato se comparação de nomes diferencia maiúsculas/minúsculas e espaços; registrar a regra efetiva no resultado, sem inventá-la.
+
+### B3-PF-04 — Exclusão e cascata no SQLite real
+
+- [ ] Criar e persistir um mapa de teste com pelo menos dois pontos.
+- [ ] Confirmar inicialmente a existência do mapa e dos pontos por API.
+- [ ] Excluir o mapa pela API pública `delete_coordinate_map(nome)`.
+- [ ] Confirmar pela API que o mapa não pode mais ser listado nem recuperado.
+- [ ] **Comprovar a cascata no banco SQLite real:** verificar que as linhas filhas dos pontos também foram removidas da base Room/SQLite física, e não apenas ocultadas pela API. Registrar o método de inspeção/verificação e a evidência. A simples ausência do mapa na listagem não basta para provar a FK `ON DELETE CASCADE`.
+- **PASS:** exclusão do pai e remoção efetiva de todos os registros filhos são confirmadas no SQLite real, sem órfãos.
+- **Preparação obrigatória:** definir antes da execução um método de verificação compatível com o ambiente sem ADB (por exemplo, teste/instrumentação executado no próprio dispositivo ou mecanismo de inspeção local já disponível). Se não houver método seguro disponível, deixar este caso bloqueado e pedir decisão antes de alterar o app ou adicionar ferramentas.
+
+### B3-PF-05 — Execução física de `tap_point`
+
+- [ ] Usar um mapa salvo em uma tela/aplicativo de teste controlado, com um alvo visual inofensivo e facilmente reconhecível.
+- [ ] Confirmar que o mapa corresponde ao mesmo contexto de display (dimensões, orientação e escala) usado na calibração; não testar sobre botões destrutivos, pagamentos ou ações irreversíveis.
+- [ ] Executar `tap_point` pelo fluxo Python/Bridge documentado.
+- [ ] Observar fisicamente se o toque atinge o alvo nomeado correto; confirmar retorno/estado da operação e ausência de toque em posição adjacente.
+- **PASS:** a Bridge executa o toque na coordenada esperada, no alvo seguro e correto, sem deslocamento inesperado nem falso sucesso.
+- **Interrupção:** se a API rejeitar o contexto ou o toque atingir posição diferente, parar; não repetir às cegas.
+
+### Critérios de encerramento da P2.2-B
+
+- [ ] B3-PF-01 a B3-PF-05 executados e classificados individualmente.
+- [ ] Evidências e resultados reais registrados no relatório físico.
+- [ ] Testes automatizados/build já aprovados permanecem associados ao HEAD efetivamente validado; qualquer mudança de código posterior exige nova verificação aplicável.
+- [ ] Histórico do Teste 2/15 original FAIL preservado, com o reteste posterior PASS documentado separadamente.
+- [ ] Nenhum caso pendente é marcado como PASS por inferência.
+- [ ] Revisão final da matriz B3 e dos riscos/limitações concluída.
+
+**Gate de fechamento:** somente após os cinco casos complementares aprovados e os registros finais conferidos, Sam poderá declarar a P2.2-B encerrada. Até lá, estado: **B3 em validação física complementar; P2.2-B aberta**.
 
