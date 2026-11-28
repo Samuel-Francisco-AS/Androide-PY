@@ -268,6 +268,26 @@ class CoordinateCaptureControllerTest {
         assertFalse(fixture.scheduler.hasPendingTasks())
     }
 
+    @Test
+    fun emitsDiagnosticsForTimerAndTerminalTransitions() {
+        val scheduler = FakeScheduler()
+        val overlay = FakeOverlay()
+        val events = mutableListOf<String>()
+        val controller = CoordinateCaptureController(overlay, scheduler) { event, _ ->
+            events += event
+        }
+
+        assertEquals(CoordinateCaptureStartResult.STARTED, controller.start("com.example.target", 15))
+        scheduler.advanceBy(10_000L)
+        controller.cancel()
+
+        assertTrue(events.contains("capture.controller_start"))
+        assertTrue(events.contains("capture.controller_active"))
+        assertTrue(events.contains("capture.timer_tick"))
+        assertTrue(events.contains("capture.controller_terminal"))
+        assertTrue(events.contains("capture.overlay_removed"))
+    }
+
     private class Fixture {
         val scheduler = FakeScheduler()
         val overlay = FakeOverlay()

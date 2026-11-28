@@ -286,6 +286,7 @@ internal class CoordinateCaptureController(
             return
         }
 
+        diagnostic("capture.controller_terminal", "outcome=$outcome;failure=$failure")
         state = CoordinateCaptureState.STOPPING
         generation += 1
         cancelTimer()
@@ -309,12 +310,14 @@ internal class CoordinateCaptureController(
     private fun removeOverlayOrRetainFailedState() {
         try {
             overlay.remove()
+            diagnostic("capture.overlay_removed")
             state = CoordinateCaptureState.IDLE
             targetPackage = null
             durationSeconds = null
             terminalCallback?.invoke(lastOutcome ?: CoordinateCaptureOutcome.FAILED, lastFailure)
             terminalCallback = null
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            diagnostic("capture.overlay_removal_failed", error.javaClass.simpleName)
             state = CoordinateCaptureState.FAILED
             lastOutcome = CoordinateCaptureOutcome.FAILED
             lastFailure = CoordinateCaptureFailure.OVERLAY_REMOVAL_FAILED

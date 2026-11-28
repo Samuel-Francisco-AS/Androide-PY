@@ -670,3 +670,14 @@ A validação integrada foi iniciada no Moto G06 (Android 15/API 35), usando o A
 A revisão estática inicial está registrada em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Um esclarecimento importante: a janela full-screen consumir toques fora do painel é o comportamento previsto pelo contrato de seleção; a falha a investigar é a falta de resposta/encerramento do próprio painel, além do timer e timeout sem efeito. A revisão também identificou divergência concreta: a API aceita `timeout_ms` até 300 s, mas a sessão interna usa duração fixa padrão de 120 s. A causa raiz do congelamento ainda não foi determinada.
 
 **Estado:** B3 fisicamente bloqueada; sem alterações de código nesta etapa; sem merge em `main`.
+
+
+## 14. Diagnóstico persistente do runtime (implementação remota)
+
+A implementação inicial de `mobile.diagnostics` foi adicionada à branch de trabalho. O módulo nativo inicia no `Application`, registra eventos do processo/AccessibilityService/overlay e monitora a main Looper por watchdog independente. No Android 10+, o JSONL é salvo em `Documents/AndroidePY/diagnostics`; há fallback privado para versões anteriores ou falha do MediaStore.
+
+- Código e contrato: [P2_DIAGNOSTICS_CONTRACT.md](P2_DIAGNOSTICS_CONTRACT.md).
+- API Python: `mobile.diagnostics.get_status()` e `get_recent_events()`.
+- Testes adicionados: cobertura host da API Python e teste JVM dos eventos de timer/terminal do controller.
+- **Estado de verificação:** testes e build ainda não executados nesta sessão remota; recuperação após reboot e acesso pelo gerenciador de arquivos dependem de validação física no Moto G06.
+- Esta implementação não corrige a falha B3 do overlay; seu objetivo é produzir evidências persistentes para a próxima investigação.

@@ -225,3 +225,15 @@ A revisão de privacidade P2.0.8 e os ADRs-0008/0009 foram concluídos e aceitos
 - A fachada pública existe na branch, mas o catálogo continua anunciando somente `device.get_info` e `apps.launch`; nenhuma capacidade `screen.*` foi habilitada antes da execução/aprovação dos testes correspondentes. A mudança para handle assíncrono foi autorizada por Sam em 2026-11-28 e está em implementação B3.
 - P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. Evidências P2.1-C: testes JVM, Python host 13/13 PASS, build debug PASS; habilitação/revogação e reinicialização normal PASS no Moto G06/Android 15 (API 35). Force stop caracterizado como comportamento do Android.
 - P2.2 aprovada em três subetapas (núcleo de interação; captura/persistência de mapas; reutilização/validação integrada), ainda não iniciada na data desta atualização.
+
+
+## 6. Diagnóstico persistente — `mobile.diagnostics`
+
+O módulo `mobile.diagnostics` fornece introspecção do logger nativo iniciado junto ao processo Android:
+
+- `get_status() -> dict`: estado do watchdog, resposta recente da main Looper, descartes e localização do documento persistente.
+- `get_recent_events(limit=100) -> list[dict]`: eventos recentes mantidos em memória no processo atual; limite de 1 a 500.
+
+O histórico durável é gravado em JSON Lines em `Documents/AndroidePY/diagnostics/androidepy-diagnostics.jsonl` no Android 10/API 29 ou superior. A escrita ocorre fora da main thread e cada linha é sincronizada. O documento permanece após reinicialização; eventos ainda enfileirados no instante de um desligamento forçado podem não chegar ao arquivo.
+
+O módulo não registra texto digitado, coordenadas selecionadas, nomes de pontos ou mensagens de exceção. A capacidade é informativa e não interrompe nem corrige um bloqueio da main Looper. Ver [P2_DIAGNOSTICS_CONTRACT.md](P2_DIAGNOSTICS_CONTRACT.md) para o contrato detalhado.
