@@ -84,6 +84,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
 
     /** Starts a non-queued capture session and returns immediately after scheduling. */
     internal fun startCoordinateMapCapture(captureId: String, delayMs: Long, timeoutMs: Long) {
+        (application as? AndroidePyApplication)?.diagnostics?.record("capture.start_requested", "capture_id=$captureId;delay_ms=$delayMs;timeout_ms=$timeoutMs")
         val accepted = mainHandler.post {
             val registry = (application as? AndroidePyApplication)?.coordinateCaptureRegistry
             if (!serviceOperational || registry == null) {
@@ -95,8 +96,10 @@ class AndroidePyAccessibilityService : AccessibilityService() {
                 return@post
             }
             activeCaptureId = captureId
+            (application as? AndroidePyApplication)?.diagnostics?.record("capture.main_task_started", "capture_id=$captureId")
             ensureCaptureController()
             captureTimeoutTask = Runnable {
+                (application as? AndroidePyApplication)?.diagnostics?.record("capture.timeout_callback", "capture_id=$captureId")
                 if (activeCaptureId == captureId) {
                     if (captureController?.snapshot?.state == CoordinateCaptureState.ACTIVE) captureController?.expire()
                     else {
@@ -132,8 +135,11 @@ class AndroidePyAccessibilityService : AccessibilityService() {
                     onTerminal = { outcome, failure -> onCoordinateCaptureTerminal(captureId, target, outcome, failure) }
                 ) ?: CoordinateCaptureStartResult.SERVICE_UNAVAILABLE
                 if (start != CoordinateCaptureStartResult.STARTED) {
+                    (application as? AndroidePyApplication)?.diagnostics?.record("capture.start_failed", "capture_id=$captureId;reason=$start")
                     registry.fail(captureId, "failed", start.name, "Não foi possível iniciar a seleção.")
                     clearCaptureTasks(captureId)
+                } else {
+                    (application as? AndroidePyApplication)?.diagnostics?.record("capture.overlay_started", "capture_id=$captureId")
                 }
             }
             if (!mainHandler.postDelayed(captureDelayTask!!, delayMs)) {
@@ -149,7 +155,9 @@ class AndroidePyAccessibilityService : AccessibilityService() {
     }
 
     internal fun cancelCoordinateMapCapture(captureId: String) {
+        (application as? AndroidePyApplication)?.diagnostics?.record("capture.cancel_requested", "capture_id=$captureId")
         mainHandler.post {
+            (application as? AndroidePyApplication)?.diagnostics?.record("capture.cancel_callback", "capture_id=$captureId")
             if (activeCaptureId != captureId) return@post
             if (captureController?.snapshot?.state == CoordinateCaptureState.ACTIVE) captureController?.cancel()
             else {
@@ -162,6 +170,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
 
     private fun onCoordinateCaptureTerminal(captureId: String, target: String, outcome: CoordinateCaptureOutcome, failure: CoordinateCaptureFailure?) {
         val app = application as? AndroidePyApplication ?: return
+        app.diagnostics.record("capture.terminal", "capture_id=$captureId;outcome=$outcome;failure=$failure")
         if (outcome == CoordinateCaptureOutcome.COMPLETED) {
             clearCaptureTasks(captureId, releaseActive = false)
             if (!app.coordinateCaptureRegistry.markSaving(captureId)) {
@@ -270,6 +279,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        (application as? AndroidePyApplication)?.diagnostics?.record("accessibility_service.connected")
         serviceOperational = true
         ensureCaptureController()
         accessibilityGateway?.onServiceConnected(this)
@@ -286,6 +296,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
+        (application as? AndroidePyApplication)?.diagnostics?.record("accessibility_service.interrupted")
         serviceOperational = false
         captureController?.onServiceInterrupted()
         failScheduledCapture("SERVICE_INTERRUPTED", "O serviço foi interrompido.")
@@ -294,6 +305,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent): Boolean {
+        (application as? AndroidePyApplication)?.diagnostics?.record("accessibility_service.unbound")
         serviceOperational = false
         captureController?.shutdown()
         failScheduledCapture("SERVICE_DISCONNECTED", "O serviço foi desconectado.")
@@ -303,6 +315,7 @@ class AndroidePyAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        (application as? AndroidePyApplication)?.diagnostics?.record("accessibility_service.destroyed")
         serviceOperational = false
         captureController?.shutdown()
         failScheduledCapture("SERVICE_DISCONNECTED", "O serviço foi destruído.")

@@ -313,6 +313,18 @@ class AndroidBridgeAdapter(context: Context) {
         JSONObject().put("ok", false).put("request_id", requestId ?: JSONObject.NULL)
             .put("error", JSONObject().put("code", code).put("message", message).put("retryable", false)).toString()
 
+    fun getDiagnosticsStatusJson(): String {
+        val app = appContext as? AndroidePyApplication
+            ?: return bridgeError("BRIDGE_NOT_CONFIGURED", "A aplicação não está disponível.")
+        return app.diagnostics.statusJson()
+    }
+
+    fun getRecentDiagnosticEventsJson(limit: Int): String {
+        val app = appContext as? AndroidePyApplication
+            ?: return bridgeError("BRIDGE_NOT_CONFIGURED", "A aplicação não está disponível.")
+        return app.diagnostics.recentEventsJson(limit)
+    }
+
     fun getDeviceInfoJson(): String {
         val result = JSONObject()
             .put("schema_version", 1)

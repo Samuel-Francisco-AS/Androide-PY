@@ -8,8 +8,16 @@ import com.samuel.androidepy.data.CoordinateMapRepository
 import com.samuel.androidepy.data.ScriptExecutionRepository
 import com.samuel.androidepy.data.ScriptRepository
 import com.samuel.androidepy.execution.ScriptExecutor
+import com.samuel.androidepy.diagnostics.MobileDiagnostics
 
 class AndroidePyApplication : Application() {
+    val diagnostics: MobileDiagnostics by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { MobileDiagnostics(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        diagnostics.start()
+    }
+
     val accessibilityGateway: AccessibilityGateway by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         AccessibilityGateway(this)
     }

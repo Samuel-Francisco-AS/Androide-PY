@@ -15,6 +15,7 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.samuel.androidepy.AndroidePyApplication
 import java.util.Locale
 
 /**
@@ -33,6 +34,8 @@ internal class CaptureOverlayController(
 
     private var overlayView: View? = null
     private var countdownView: TextView? = null
+
+    private fun record(event: String) { (service.application as? AndroidePyApplication)?.diagnostics?.record(event) }
 
     override fun show(durationSeconds: Int, onCancel: () -> Unit) {
         check(overlayView == null) { "A captura já possui um overlay associado." }
@@ -121,6 +124,7 @@ internal class CaptureOverlayController(
         onCancel: () -> Unit
     ) {
         check(overlayView == null) { "A captura já possui um overlay associado." }
+        record("overlay.selection_create")
         val metrics = service.resources.displayMetrics
         val root = FrameLayout(service).apply { setBackgroundColor(Color.TRANSPARENT) }
         val panel = LinearLayout(service).apply {
@@ -158,6 +162,7 @@ internal class CaptureOverlayController(
             text = "Adicionar ponto"
             isAllCaps = false
             setOnClickListener {
+                record("overlay.add_point_clicked")
                 val coordinate = pending ?: return@setOnClickListener
                 val name = pointName.text?.toString()?.trim().orEmpty()
                 if (name.isNotEmpty() && name.length <= 80) {
@@ -181,6 +186,7 @@ internal class CaptureOverlayController(
                 text = "Desfazer último"
                 isAllCaps = false
                 setOnClickListener {
+                    record("overlay.undo_clicked")
                     if (pointCount > 0) {
                         onRemoveLast()
                         pointCount -= 1
@@ -194,12 +200,12 @@ internal class CaptureOverlayController(
             addView(Button(service).apply {
                 text = "Concluir mapa"
                 isAllCaps = false
-                setOnClickListener { if (pointCount > 0) onFinish() }
+                setOnClickListener { record("overlay.finish_clicked"); if (pointCount > 0) onFinish() }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(Button(service).apply {
                 text = "Cancelar"
                 isAllCaps = false
-                setOnClickListener { onCancel() }
+                setOnClickListener { record("overlay.cancel_clicked"); onCancel() }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         panel.addView(title)
@@ -218,6 +224,7 @@ internal class CaptureOverlayController(
         root.addView(panel, panelParams)
         root.setOnTouchListener { view, event ->
             if (event.action == MotionEvent.ACTION_UP && event.y < panel.top) {
+                record("overlay.point_touched")
                 pending = event.x.toInt().coerceIn(0, metrics.widthPixels - 1) to
                     event.y.toInt().coerceIn(0, metrics.heightPixels - 1)
                 coordinates.text = "Ponto em x=${pending!!.first}, y=${pending!!.second}"
@@ -239,6 +246,7 @@ internal class CaptureOverlayController(
         }
         try {
             windowManager.addView(root, params)
+            record("overlay.window_attached")
             overlayView = root
             countdownView = timer
         } catch (error: Exception) {
@@ -266,9 +274,12 @@ internal class CaptureOverlayController(
             return
         }
 
+        record("overlay.remove_requested")
         try {
             windowManager.removeView(view)
+            record("overlay.window_removed")
         } catch (error: Exception) {
+            record("overlay.remove_failed:" + error.javaClass.simpleName)
             if (!view.isAttachedToWindow) clearReferences()
             throw error
         }
