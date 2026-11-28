@@ -110,8 +110,7 @@ class AccessibilityGateway(context: Context) {
 
     internal fun cancelCoordinateMapCapture(captureId: String): Boolean {
         val service = connectedServiceOrNull() ?: return false
-        service.cancelCoordinateMapCapture(captureId)
-        return true
+        return service.cancelCoordinateMapCapture(captureId)
     }
 
     internal fun currentTargetPackage(): String? =

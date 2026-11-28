@@ -157,18 +157,31 @@ class AndroidePyAccessibilityService : AccessibilityService() {
         }
     }
 
-    internal fun cancelCoordinateMapCapture(captureId: String) {
-        (application as? AndroidePyApplication)?.diagnostics?.record("capture.cancel_requested", "capture_id=$captureId")
-        mainHandler.post {
-            (application as? AndroidePyApplication)?.diagnostics?.record("capture.cancel_callback", "capture_id=$captureId")
-            if (activeCaptureId != captureId) return@post
-            if (captureController?.snapshot?.state == CoordinateCaptureState.ACTIVE) captureController?.cancel()
-            else {
-                val cancelled = (application as? AndroidePyApplication)
-                    ?.coordinateCaptureRegistry?.cancelLocally(captureId) == true
-                if (cancelled) clearCaptureTasks(captureId)
+    internal fun cancelCoordinateMapCapture(captureId: String): Boolean {
+        val diagnostics = (application as? AndroidePyApplication)?.diagnostics
+        diagnostics?.record("capture.cancel_requested", "capture_id=$captureId")
+        val accepted = mainHandler.post {
+            diagnostics?.record("capture.cancel_callback", "capture_id=$captureId")
+            val registry = (application as? AndroidePyApplication)?.coordinateCaptureRegistry
+            if (activeCaptureId != captureId) {
+                // The service may have released its owner slot while a terminal
+                // callback is racing with this request. Never claim an action
+                // was dispatched to a different session.
+                registry?.cancelLocally(captureId)
+                diagnostics?.record("capture.cancel_without_active_owner", "capture_id=$captureId")
+                return@post
+            }
+            when (captureController?.snapshot?.state) {
+                CoordinateCaptureState.ACTIVE,
+                CoordinateCaptureState.FAILED -> captureController?.cancel()
+                else -> {
+                    val cancelled = registry?.cancelLocally(captureId) == true
+                    if (cancelled) clearCaptureTasks(captureId)
+                }
             }
         }
+        if (!accepted) diagnostics?.record("capture.cancel_rejected", "capture_id=$captureId;reason=main_handler_rejected")
+        return accepted
     }
 
     private fun onCoordinateCaptureTerminal(captureId: String, target: String, outcome: CoordinateCaptureOutcome, failure: CoordinateCaptureFailure?) {

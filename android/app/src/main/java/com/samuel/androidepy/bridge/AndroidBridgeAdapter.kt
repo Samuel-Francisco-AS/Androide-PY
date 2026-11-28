@@ -210,7 +210,13 @@ class AndroidBridgeAdapter(context: Context) {
         }
         JSONObject().put("ok", true).put("request_id", requestId)
             .put("result", JSONObject().put("capture_id", captureId).put("state", "scheduled")).toString()
-        } catch (_: Exception) { bridgeError("INVALID_REQUEST", "A solicitação de captura é inválida.") }
+        } catch (_: org.json.JSONException) {
+            bridgeError("INVALID_REQUEST", "A solicitação de captura é inválida.")
+        } catch (_: IllegalArgumentException) {
+            bridgeError("INVALID_REQUEST", "Os identificadores ou parâmetros da captura são inválidos.")
+        } catch (_: Exception) {
+            bridgeError("INTERNAL_ERROR", "Não foi possível preparar a captura.")
+        }
     }
 
     fun getCoordinateCaptureStatusJson(captureId: String): String {
@@ -232,7 +238,15 @@ class AndroidBridgeAdapter(context: Context) {
                 .put("capture_id", captureId).put("state", state).put("cancelled", state == "cancelled")).toString()
         }
         if (!app.accessibilityGateway.cancelCoordinateMapCapture(captureId)) {
-            app.coordinateCaptureRegistry.cancelLocally(captureId)
+            val cancelled = app.coordinateCaptureRegistry.cancelLocally(captureId)
+            if (!cancelled) {
+                return bridgeError("CANCEL_REJECTED", "A captura não aceitou o cancelamento.", captureId)
+            }
+            return JSONObject().put("ok", true).put("result", JSONObject()
+                .put("capture_id", captureId)
+                .put("state", app.coordinateCaptureRegistry.state(captureId))
+                .put("cancelled", app.coordinateCaptureRegistry.state(captureId) == "cancelled")
+                .put("cancel_requested", false)).toString()
         }
         return JSONObject().put("ok", true).put("result", JSONObject()
             .put("capture_id", captureId).put("cancel_requested", true)).toString()
