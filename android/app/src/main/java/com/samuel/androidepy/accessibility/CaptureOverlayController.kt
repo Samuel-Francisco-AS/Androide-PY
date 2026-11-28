@@ -32,9 +32,12 @@ internal class CaptureOverlayController(
             ?: throw IllegalStateException("O WindowManager não está disponível para o serviço.")
     }
 
+    private val windowLifecycle = OverlayWindowLifecycle<View>(
+        isAttached = { view -> view.isAttachedToWindow },
+        removeImmediately = { view -> windowManager.removeViewImmediate(view) }
+    )
     private var overlayView: View? = null
     private var countdownView: TextView? = null
-    private var windowAdded = false
     private var selectionActive = false
     private var selectionPointName: EditText? = null
     private var selectionAddButton: Button? = null
@@ -115,14 +118,14 @@ internal class CaptureOverlayController(
             windowManager.addView(container, params)
             overlayView = container
             countdownView = timer
-            windowAdded = true
+            windowLifecycle.onAddSucceeded(container)
             record("overlay.window_attached")
         } catch (error: Exception) {
             // addView can fail after attaching; retain ownership for teardown.
-            if (container.isAttachedToWindow) {
+            windowLifecycle.retainIfAttached(container)
+            if (windowLifecycle.owns(container)) {
                 overlayView = container
                 countdownView = timer
-                windowAdded = true
             }
             record("overlay.window_add_failed", error.stackTraceToString())
             throw error
@@ -273,16 +276,16 @@ internal class CaptureOverlayController(
             countdownView = timer
             selectionPointName = pointName
             selectionAddButton = add
-            windowAdded = true
+            windowLifecycle.onAddSucceeded(root)
             record("overlay.window_attached")
         } catch (error: Exception) {
             // Preserve the View and controls if addView attached before throwing.
-            if (root.isAttachedToWindow) {
+            windowLifecycle.retainIfAttached(root)
+            if (windowLifecycle.owns(root)) {
                 overlayView = root
                 countdownView = timer
                 selectionPointName = pointName
                 selectionAddButton = add
-                windowAdded = true
             }
             record("overlay.window_add_failed", error.stackTraceToString())
             throw error
@@ -292,7 +295,7 @@ internal class CaptureOverlayController(
     override fun updateRemainingSeconds(remainingSeconds: Int) {
         val view = countdownView
             ?: throw IllegalStateException("A captura não possui um indicador de tempo.")
-        check(windowAdded && overlayView != null) {
+        check(overlayView?.let(windowLifecycle::owns) == true) {
             "A janela de captura não pertence mais a este controlador."
         }
         // Do not use isAttachedToWindow as a precondition here: addView has
@@ -316,44 +319,20 @@ internal class CaptureOverlayController(
             return
         }
 
-        // windowAdded records successful WindowManager ownership, independently
-        // from the View's transient attachment flag.
-        if (!windowAdded) {
-            if (view.isAttachedToWindow) {
-                windowAdded = true
-            } else {
-                record("overlay.window_already_detached")
-                clearReferences()
-                return
-            }
-        }
-
-        record("overlay.remove_requested")
         try {
-            // Immediate removal makes the postcondition observable before the
-            // controller can report a terminal state to Python.
-            windowManager.removeViewImmediate(view)
+            val removed = windowLifecycle.remove(view)
+            if (removed) record("overlay.window_removed")
+            else record("overlay.window_already_detached")
         } catch (error: Exception) {
-            if (!view.isAttachedToWindow) {
-                record("overlay.window_detached_during_remove", error.javaClass.simpleName)
-                clearReferences()
-                return
-            }
             record("overlay.remove_failed", error.stackTraceToString())
             throw error
         }
-
-        if (view.isAttachedToWindow) {
-            throw IllegalStateException("O Android manteve o overlay anexado após removeViewImmediate().")
-        }
-        record("overlay.window_removed")
         clearReferences()
     }
 
     private fun clearReferences() {
         overlayView = null
         countdownView = null
-        windowAdded = false
         selectionActive = false
         selectionPointName = null
         selectionAddButton = null
