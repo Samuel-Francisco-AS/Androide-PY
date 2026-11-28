@@ -46,9 +46,7 @@ class MobileDiagnostics(context: Context) {
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
-        loadReference()
         writer.start()
-        record("diagnostics.started", "storage=" + storage)
         installCrashHandler()
         watchdog.scheduleAtFixedRate({
             val accepted = mainHandler.post { lastHeartbeat.set(SystemClock.elapsedRealtime()) }
@@ -98,6 +96,8 @@ class MobileDiagnostics(context: Context) {
         .put("detail", detail?.take(2_000) ?: JSONObject.NULL).toString()
 
     private fun writerLoop() {
+        try { loadReference() } catch (_: Exception) { storage = "fallback_private" }
+        record("diagnostics.started", "storage=" + storage)
         while (!Thread.currentThread().isInterrupted) {
             try { writeLine(queue.take()) }
             catch (_: InterruptedException) { Thread.currentThread().interrupt() }
@@ -145,7 +145,7 @@ class MobileDiagnostics(context: Context) {
         uri?.let { if (fileBytes < MAX_BYTES) return it else uri = null }
         if (Build.VERSION.SDK_INT < 29) return null
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val saved = prefs.getString(URI_KEY, null)?.let(Uri::parse)
+        val saved = prefs.getString(URI_KEY, null)?.let { Uri.parse(it) }
         if (saved != null && fileBytes < MAX_BYTES) {
             try {
                 app.contentResolver.openFileDescriptor(saved, "wa")?.use {
