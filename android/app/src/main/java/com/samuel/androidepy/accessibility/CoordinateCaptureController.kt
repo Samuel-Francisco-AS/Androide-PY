@@ -159,7 +159,7 @@ internal class CoordinateCaptureController(
                 overlay.show(durationSeconds) { cancel(sessionGeneration) }
             }
         } catch (error: Exception) {
-            diagnostic("capture.overlay_creation_failed", error.stackTraceToString())
+            diagnostic("capture.overlay_creation_failed", diagnosticExceptionDetails(error))
             finish(
                 CoordinateCaptureOutcome.FAILED,
                 CoordinateCaptureFailure.OVERLAY_CREATION_FAILED
@@ -260,7 +260,7 @@ internal class CoordinateCaptureController(
         try {
             overlay.updateRemainingSeconds(nextRemaining)
         } catch (error: Exception) {
-            diagnostic("capture.timer_update_failed", error.stackTraceToString())
+            diagnostic("capture.timer_update_failed", diagnosticExceptionDetails(error))
             finish(
                 CoordinateCaptureOutcome.FAILED,
                 CoordinateCaptureFailure.INTERNAL_ERROR
@@ -318,7 +318,7 @@ internal class CoordinateCaptureController(
         try {
             overlay.deactivate()
         } catch (error: Exception) {
-            diagnostic("capture.overlay_deactivation_failed", error.stackTraceToString())
+            diagnostic("capture.overlay_deactivation_failed", diagnosticExceptionDetails(error))
         }
 
         try {
@@ -332,7 +332,7 @@ internal class CoordinateCaptureController(
             terminalCallback?.invoke(lastOutcome ?: CoordinateCaptureOutcome.FAILED, lastFailure)
             terminalCallback = null
         } catch (error: Exception) {
-            diagnostic("capture.overlay_removal_failed", error.stackTraceToString())
+            diagnostic("capture.overlay_removal_failed", diagnosticExceptionDetails(error))
             state = CoordinateCaptureState.FAILED
             lastOutcome = CoordinateCaptureOutcome.FAILED
             lastFailure = CoordinateCaptureFailure.OVERLAY_REMOVAL_FAILED

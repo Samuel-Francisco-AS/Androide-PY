@@ -127,7 +127,7 @@ internal class CaptureOverlayController(
                 overlayView = container
                 countdownView = timer
             }
-            record("overlay.window_add_failed", error.stackTraceToString())
+            record("overlay.window_add_failed", diagnosticExceptionDetails(error))
             throw error
         }
     }
@@ -287,7 +287,7 @@ internal class CaptureOverlayController(
                 selectionPointName = pointName
                 selectionAddButton = add
             }
-            record("overlay.window_add_failed", error.stackTraceToString())
+            record("overlay.window_add_failed", diagnosticExceptionDetails(error))
             throw error
         }
     }
@@ -325,7 +325,7 @@ internal class CaptureOverlayController(
             if (removed) record("overlay.window_removed")
             else record("overlay.window_already_detached")
         } catch (error: Exception) {
-            record("overlay.remove_failed", error.stackTraceToString())
+            record("overlay.remove_failed", diagnosticExceptionDetails(error))
             throw error
         }
         clearReferences()
