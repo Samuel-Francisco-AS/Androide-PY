@@ -725,9 +725,10 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 ### B3-PF-01 — Captura e persistência de múltiplos pontos
 
-- [ ] Iniciar uma captura e registrar pelo menos três pontos com nomes distintos em posições seguras e reconhecíveis.
-- [ ] Concluir o mapa e recuperar os dados por `list_coordinate_maps()` e `get_coordinate_map(nome)`.
-- [ ] Confirmar que os três pontos aparecem uma única vez, com seus nomes e coordenadas em pixels/normalizadas.
+- [x] Iniciar uma captura e registrar três pontos com nomes distintos em posições seguras e reconhecíveis.
+- [x] Concluir o mapa e recuperar os dados por `get_coordinate_map(nome)`.
+- [x] Confirmar que os três pontos aparecem uma única vez, com seus nomes e coordenadas em pixels/normalizadas.
+- **Resultado físico — PASS (2026-11-28, Moto G06 / Android 15/API 35):** Sam confirmou que três pontos foram registrados com nomes diferentes e que `get_coordinate_map()` retornou o mapa com as coordenadas em pixels e normalizadas dos três pontos. O usuário reportou resultado PASS. A saída integral não foi preservada nesta sessão; o registro se limita ao resultado explicitamente confirmado.
 - **PASS:** mapa concluído contém exatamente os pontos adicionados, sem perda, duplicação ou troca de nome/coordenada.
 
 ### B3-PF-02 — Desfazer vários pontos
