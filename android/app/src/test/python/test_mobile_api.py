@@ -76,11 +76,14 @@ class MobileApiTests(unittest.TestCase):
         }
         self.assertEqual(catalog["api_version"], API_VERSION)
         self.assertEqual(catalog["library_version"], __version__)
-        self.assertEqual(identifiers, {"device.get_info", "apps.launch"} | screen_capabilities)
+        diagnostics_capabilities = {"diagnostics.get_status", "diagnostics.get_recent_events"}
+        self.assertEqual(identifiers, {"device.get_info", "apps.launch"} | screen_capabilities | diagnostics_capabilities)
         self.assertTrue(is_implemented("apps.launch"))
         self.assertTrue(is_implemented("screen.tap"))
         self.assertTrue(is_implemented("screen.capture_coordinates"))
         self.assertTrue(is_implemented("screen.tap_point"))
+        self.assertTrue(is_implemented("diagnostics.get_status"))
+        self.assertTrue(is_implemented("diagnostics.get_recent_events"))
         self.assertFalse(is_implemented(123))
 
 

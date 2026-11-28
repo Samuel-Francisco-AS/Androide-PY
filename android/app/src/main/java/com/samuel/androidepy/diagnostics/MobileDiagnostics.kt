@@ -80,7 +80,7 @@ class MobileDiagnostics(context: Context) {
             .put("writer_ready", writerReady).put("dropped_events", dropped.get())
             .put("storage", storage).put("log_file_name", fileName ?: JSONObject.NULL)
             .put("log_uri", uri?.toString() ?: JSONObject.NULL)
-            .put("log_directory", if (Build.VERSION.SDK_INT >= 29) "Documents/AndroidePY/diagnostics" else "armazenamento privado do aplicativo")
+            .put("log_directory", if (storage == "public_documents") "Documents/AndroidePY/diagnostics" else "files/diagnostics")
             .toString()
     }
 
@@ -123,7 +123,11 @@ class MobileDiagnostics(context: Context) {
                         .putLong(SIZE_KEY, fileBytes).apply()
                     writerReady = true
                     return
-                } catch (_: Exception) { storage = "fallback_private"; uri = null }
+                } catch (_: Exception) {
+                storage = "fallback_private"
+                uri = null
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(URI_KEY).apply()
+            }
             }
             val file = privateFile()
             FileOutputStream(file, true).use { out ->
@@ -137,6 +141,7 @@ class MobileDiagnostics(context: Context) {
     }
 
     private fun ensureUri(): Uri? {
+        if (Build.VERSION.SDK_INT >= 29 && (storage == "fallback_private" || storage == "private_files")) return null
         uri?.let { if (fileBytes < MAX_BYTES) return it else uri = null }
         if (Build.VERSION.SDK_INT < 29) return null
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -144,7 +149,7 @@ class MobileDiagnostics(context: Context) {
         if (saved != null && fileBytes < MAX_BYTES) {
             try {
                 app.contentResolver.openFileDescriptor(saved, "wa")?.use {
-                    uri = saved; fileName = DEFAULT_NAME; storage = "public_documents"
+                    uri = saved; fileName = prefs.getString(LOG_NAME_KEY, DEFAULT_NAME); storage = "public_documents"
                     return saved
                 }
             } catch (_: Exception) { }
@@ -157,7 +162,7 @@ class MobileDiagnostics(context: Context) {
             put(MediaStore.MediaColumns.IS_PENDING, 0)
         }
         val created = app.contentResolver.insert(MediaStore.Files.getContentUri("external"), values) ?: return null
-        prefs.edit().putString(URI_KEY, created.toString()).putLong(SIZE_KEY, 0L).apply()
+        prefs.edit().putString(URI_KEY, created.toString()).putString(LOG_NAME_KEY, name).putLong(SIZE_KEY, 0L).apply()
         uri = created; fileName = name; storage = "public_documents"; fileBytes = 0L
         return created
     }
@@ -167,7 +172,7 @@ class MobileDiagnostics(context: Context) {
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         uri = prefs.getString(URI_KEY, null)?.let(Uri::parse)
         fileBytes = prefs.getLong(SIZE_KEY, 0L)
-        fileName = if (uri != null) DEFAULT_NAME else null
+        fileName = if (uri != null) prefs.getString(LOG_NAME_KEY, DEFAULT_NAME) else null
         storage = "public_documents"
     }
 
@@ -191,6 +196,7 @@ class MobileDiagnostics(context: Context) {
         const val PREFS = "mobile_diagnostics"
         const val URI_KEY = "log_uri"
         const val SIZE_KEY = "log_size"
+        const val LOG_NAME_KEY = "log_name"
         const val DEFAULT_NAME = "androidepy-diagnostics.jsonl"
         const val MAX_BYTES = 5L * 1024L * 1024L
     }

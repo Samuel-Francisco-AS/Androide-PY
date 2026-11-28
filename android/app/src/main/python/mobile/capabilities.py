@@ -21,6 +21,22 @@ _CAPABILITIES = (
         "requires_user_authorization": False,
     },
     {
+        "id": "diagnostics.get_status",
+        "module": "mobile.diagnostics",
+        "function": "get_status",
+        "implemented": True,
+        "requires_android_bridge": True,
+        "requires_user_authorization": False,
+    },
+    {
+        "id": "diagnostics.get_recent_events",
+        "module": "mobile.diagnostics",
+        "function": "get_recent_events",
+        "implemented": True,
+        "requires_android_bridge": True,
+        "requires_user_authorization": False,
+    },
+    {
         "id": "screen.get_status",
         "module": "mobile.screen",
         "function": "get_status",
