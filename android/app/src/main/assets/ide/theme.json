@@ -1,0 +1,23 @@
+{
+  "name": "Androide PY Industrial",
+  "colors": {
+    "editor.background": "#070908",
+    "editor.foreground": "#F1EDE4",
+    "editor.lineHighlightBackground": "#131613",
+    "editorCursor.foreground": "#F0B83E",
+    "editor.selectionBackground": "#51401F",
+    "editorLineNumber.foreground": "#8E826A",
+    "editorLineNumber.activeForeground": "#F0B83E"
+  },
+  "tokenColors": [
+    { "settings": { "foreground": "#F1EDE4", "background": "#070908" } },
+    { "scope": "comment", "settings": { "foreground": "#8F9A86", "fontStyle": "italic" } },
+    { "scope": "string", "settings": { "foreground": "#A9C88B" } },
+    { "scope": "keyword, storage", "settings": { "foreground": "#F0B83E" } },
+    { "scope": "constant.numeric, constant.language", "settings": { "foreground": "#D6A17C" } },
+    { "scope": "entity.name.function, support.function", "settings": { "foreground": "#8DBCB6" } },
+    { "scope": "entity.name.type, support.type", "settings": { "foreground": "#D6A44C" } },
+    { "scope": "variable.parameter", "settings": { "foreground": "#D8CDB8" } },
+    { "scope": "invalid", "settings": { "foreground": "#E38F83" } }
+  ]
+}

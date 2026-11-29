@@ -1,0 +1,10 @@
+{
+  "languages": [
+    {
+      "name": "MagicPython.tmLanguage.json",
+      "scopeName": "source.python",
+      "grammar": "ide/MagicPython.tmLanguage.json",
+      "languageConfiguration": "ide/python-configuration.json"
+    }
+  ]
+}

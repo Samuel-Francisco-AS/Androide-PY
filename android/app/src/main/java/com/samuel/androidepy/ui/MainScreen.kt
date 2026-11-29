@@ -624,7 +624,7 @@ private fun ScriptEditorScreen(
             }
         }
 
-        PythonCodeEditor(
+        SoraPythonEditor(
             sourceCode = sourceCode,
             onSourceCodeChange = { sourceCode = it },
             modifier = Modifier.weight(1f).fillMaxWidth()
