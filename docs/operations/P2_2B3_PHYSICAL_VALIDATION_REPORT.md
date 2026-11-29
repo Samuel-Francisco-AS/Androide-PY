@@ -309,7 +309,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
 | B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PASS** — 2026-11-28 |
 | B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **DIFERIDO** — dívida técnica futura, fora do gate atual |
-| B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
+| B3-PF-05 | Execução física de `tap_point` | Toque atinge os alvos nomeados corretos, sem deslocamento inesperado | **PASS** — 2026-11-28 |
 
 ### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
 
@@ -360,6 +360,19 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - A API Python pública não oferece consulta SQL, exportação do banco nem leitura direta das tabelas. Não foi identificado mecanismo já disponível para inspecionar o SQLite físico sem ADB.
 - Sam decidiu deixar a comprovação física da cascata como dívida técnica para o futuro. Não haverá instrumentação temporária, alteração de código nem novo APK para este teste nesta etapa.
 - A ausência do mapa na API, isoladamente, não comprova a remoção das linhas filhas. A dívida deverá ser retomada futuramente com método seguro e autorizado de inspeção sem ADB.
+
+### 10.5 Resultado físico — B3-PF-05 (2026-11-28)
+
+**Dispositivo:** Moto G06 — Android 15 / API 35  
+**Resultado:** **PASS**, conforme relato direto de Sam.
+
+- O script abriu o Instagram pelo pacote `com.instagram.android`.
+- Após a espera de cinco segundos, o primeiro toque executou a abertura do primeiro Story no ponto calibrado em `x_px = 495`, `y_px = 243`.
+- Após nova espera de cinco segundos, foram executados três toques no ponto calibrado em `x_px = 671`, `y_px = 886`, com intervalos variáveis de 2 a 6 segundos.
+- Sam confirmou que os três toques avançaram os Stories corretamente e que a execução respeitou as coordenadas capturadas.
+- O teste foi realizado sem ADB e sem relato de toque deslocado ou ação incorreta.
+
+**Limite da evidência:** o resultado foi confirmado visualmente por Sam; a saída integral do console e os valores efetivos dos intervalos aleatórios não foram preservados no relatório.
 
 ### 10.5 Regras e pré-condições
 
