@@ -322,12 +322,12 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - [x] Implementar `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point` na API Python/Bridge/Room. A existência das operações e o fluxo de reutilização estão no código da branch; a validação física de exclusão ainda não foi registrada.
 - [x] Implementar reprojeção das coordenadas normalizadas para o display atual e validação de pacote/orientação/contexto, com erro estável para divergências. Revisão estática do código concluída; a rejeição física de contextos divergentes permanece sem evidência.
 - [x] Executar testes JVM e host Python, além do build debug. Em 2026-11-28, Sam reportou `:app:testDebugUnitTest` com `BUILD SUCCESSFUL`; suíte Python host B3: 28/28 PASS; `:app:assembleDebug`: `BUILD SUCCESSFUL`. A contagem total de testes JVM não foi preservada no registro desta execução e não é inferida.
-- [ ] Validar fisicamente no Moto G06 a exclusão funcional de mapa por `delete_coordinate_map()` e confirmar que o mapa deixa de ser listado/recuperável pela API. Esta é a pendência ativa da P2.2-C para a próxima bateria.
+- [x] Validar fisicamente no Moto G06 a exclusão funcional de mapa por `delete_coordinate_map()`; o mapa deixou de aparecer na listagem e a consulta individual retornou `MAP_NOT_FOUND` (resultado confirmado por Sam em 2026-11-29; evidência detalhada no relatório físico).
 - [ ] **DÍVIDA TÉCNICA DEFERIDA:** testar divergências de pacote/orientação/contexto e comportamento de reprojeção. Não executar nesta bateria e não marcar como PASS.
 - [ ] **DÍVIDA TÉCNICA DEFERIDA:** comprovar `ON DELETE CASCADE` diretamente no SQLite real (B3-PF-04). É distinta do teste funcional da API `delete_coordinate_map()` e não integra a bateria atual.
 - [x] Atualizar relatório, checklist, arquitetura e roadmap com evidências e limitações, sem propor integração em `main`.
 
-**Estado P2.2-C:** implementação e verificação automatizada/build concluídas; validação física parcial. **Etapa permanece aberta** até os testes físicos pendentes acima serem executados ou explicitamente adiados por decisão de Sam. Isso não reabre o gate operacional da P2.2-B.
+**Estado P2.2-C:** implementação, verificação automatizada/build e validação física funcional de exclusão concluídas no escopo testado. Divergências de contexto/reprojeção permanecem dívida técnica deferida; B3-PF-04 (cascata SQLite real) também permanece diferido e não aprovado. Isso não reabre o gate operacional da P2.2-B.
 
 **Restrições transversais:** não criar outro worker Python ou banco; não bloquear a main thread; não solicitar `SYSTEM_ALERT_WINDOW`; screenshots, OCR, monitoramento contínuo e leitura semântica ampla permanecem fora da P2.2.
 
@@ -760,7 +760,7 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 - [ ] Criar e persistir um mapa de teste com pelo menos dois pontos.
 - [ ] Confirmar inicialmente a existência do mapa e dos pontos por API.
-- [ ] Excluir o mapa pela API pública `delete_coordinate_map(nome)`.
+- [x] Excluir o mapa pela API pública `delete_coordinate_map(nome)` e verificar ausência na listagem/consulta.
 - [ ] Confirmar pela API que o mapa não pode mais ser listado nem recuperado.
 - [ ] **Comprovar a cascata no banco SQLite real:** verificar que as linhas filhas dos pontos também foram removidas da base Room/SQLite física, e não apenas ocultadas pela API. Registrar o método de inspeção/verificação e a evidência. A simples ausência do mapa na listagem não basta para provar a FK `ON DELETE CASCADE`.
 - **Estado: DIFERIDO — dívida técnica futura, por decisão de Sam em 2026-11-28.** A comprovação física da remoção das linhas filhas no SQLite real não será requisito para o fechamento operacional atual da P2.2-B. Não marcar como PASS.
@@ -795,7 +795,7 @@ Sam autorizou retomar somente dois testes físicos pendentes:
 - **P2.2-A — `type_text()`:** testar no Instagram, após dois `tap_point()` em pontos diferentes, com texto de teste fornecido no argumento pelo usuário. A operação substitui o conteúdo do campo focado; não é teste de anexar texto.
 - **P2.2-C — `delete_coordinate_map()`:** excluir um mapa de teste pela API e confirmar que ele não aparece mais em `list_coordinate_maps()` e que `get_coordinate_map()` retorna `MAP_NOT_FOUND`.
 
-Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A P2.2-C permanece aberta até o teste funcional de exclusão; a P2.2-A: `type_text()` recebeu PASS físico no Chrome/Moto G06 para o cenário documentado na seção “Resultado físico complementar — P2.2-A / `type_text()`”. Nenhum merge em `main` foi autorizado.
+Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A validação funcional de exclusão da P2.2-C foi concluída em 2026-11-29; a P2.2-A: `type_text()` recebeu PASS físico no Chrome/Moto G06 para o cenário documentado na seção “Resultado físico complementar — P2.2-A / `type_text()`”. Nenhum merge em `main` foi autorizado.
 
 
 ### Resultado físico complementar — P2.2-A / `type_text()` — 2026-11-29
