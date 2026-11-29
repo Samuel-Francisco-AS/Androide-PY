@@ -5,7 +5,7 @@
 **Base:** `main`  
 **Marco:** P2 — Automação de interfaces Android  
 **Data do registro:** 2026-11-26  
-**Estado (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C implementada, testada automaticamente e compilada; validação física funcional de `delete_coordinate_map()` aprovada no cenário documentado. Divergências de contexto/reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Estado (fechamento operacional em 2026-11-29):** P2.0, P2.1-A/B/C e P2.2-A/B/C concluídas no escopo aprovado. `type_text()` recebeu PASS físico no campo comum de busca do Chrome/Moto G06; `delete_coordinate_map()` recebeu PASS funcional no cenário documentado. P2.2-B fechada operacionalmente. Permanecem deferidas, não aprovadas e fora do gate: prova direta de `ON DELETE CASCADE` no SQLite real e validação física de divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 
 ## 1. Objetivo
 
@@ -293,7 +293,7 @@ Nenhum teste P2 foi executado na abertura deste relatório.
 | Autorização/revogação no Moto G06 | PASS — card e estado do Android acompanharam habilitação/revogação |
 | Force stop | Comportamento esperado do Android: autorização desabilitada pelo sistema; não é teste de reconexão com autorização preservada |
 | Reinicialização normal | PASS — autorização preservada e card `Conectado` após reboot no Moto G06/Android 15 (API 35) |
-| P2.2-A — núcleo de interação | Implementação, testes automatizados e build concluídos; validação física parcial (4 PASS), com `type_text()` adiado conforme registro de fechamento |
+| P2.2-A — núcleo de interação | Implementação, testes automatizados/build concluídos; validação física de `type_text()` PASS no Chrome/Moto G06 para campo comum; escopo limitado ao cenário observado |
 | P2.3/P2.4/P2.5 | Não iniciadas |
 
 Os resultados históricos da P0/P1 não são evidência de funcionamento da P2.
@@ -875,15 +875,15 @@ Os resultados comprovam testes automatizados e build no Fedora, mas não instala
 
 ---
 
-## Conferência documental formal — estado da P2.2 em 2026-11-28
+## Conferência documental formal — estado da P2.2 em 2026-11-29
 
-- **P2.2-A:** implementação, testes automatizados/build e validação física parcial registrados. `type_text()` continua sem validação física.
+- **P2.2-A:** implementação, testes automatizados/build aprovados; `type_text()` recebeu PASS físico no campo comum de busca do Chrome/Moto G06, conforme seção de validação física.
 - **P2.2-B:** B1/B2/B3 fechadas operacionalmente. B3-PF-01, PF-02, PF-03 e PF-05 foram aprovados no Moto G06; PF-04 foi diferido e não é PASS. O Teste 2/15 original permanece FAIL histórico, com reteste posterior PASS separado.
-- **P2.2-C:** API/Bridge/Room, gerenciamento de mapas e `tap_point` implementados. Testes JVM/Python host e build debug aprovados conforme relato de Sam; a suíte Python host B3 registrou 28/28 PASS. A validação física comprova captura/persistência/listagem/consulta, múltiplos pontos, rejeição de nomes duplicados e `tap_point`. Não há evidência física registrada para exclusão de mapa nem para rejeição de contexto divergente. P2.2-C permanece aberta.
+- **P2.2-C:** API/Bridge/Room, gerenciamento de mapas e `tap_point` implementados. Testes JVM/Python host e build debug aprovados conforme relato de Sam; a suíte Python host B3 registrou 28/28 PASS. A validação física comprova captura/persistência/listagem/consulta, múltiplos pontos, rejeição de nomes duplicados, `tap_point` e exclusão funcional por `delete_coordinate_map()` (PASS). A validação física de contextos divergentes/reprojeção foi deferida como dívida técnica. P2.2-C está fechada operacionalmente no escopo aprovado.
 - **Catálogo:** `mobile.capabilities` anuncia dez operações `screen.*`. Isso representa implementação disponível, não garantia de autorização/conexão nem suporte universal por aplicativo.
 - **P2.3, P2.4 e P2.5:** permanecem pendentes/não iniciadas. P2.5 é a integração e validação final, não deve ser confundida com os testes de B3.
 
-Dívidas preservadas: (1) B3-PF-04 — prova de cascata no SQLite real, diferida e não aprovada; (2) validação física de `delete_coordinate_map()` e de divergências de contexto/reprojeção na P2.2-C; (3) validação física de `type_text()` na P2.2-A. O fechamento de P2.2-B não autoriza merge em `main` nem declara toda a P2 concluída.
+Dívidas preservadas: (1) B3-PF-04 — prova de cascata no SQLite real, diferida e não aprovada; (2) validação física de divergências de contexto/reprojeção, diferida e não aprovada. Os PASS físicos de `type_text()` e `delete_coordinate_map()` encerram somente seus cenários documentados. O fechamento da P2.2 não autoriza merge em `main` nem declara toda a P2 concluída.
 
 Esta seção prevalece sobre registros anteriores deste relatório que descrevem B3 como bloqueada antes do reteste e da bateria física complementar; tais registros são mantidos como histórico cronológico.
 
@@ -914,3 +914,16 @@ A P2.2-A não deve ser descrita como universalmente compatível: o PASS cobre um
 Sam executou o script de validação no ambiente físico e confirmou PASS. Antes da exclusão, o script consultou a listagem e recuperou o mapa pelo nome configurado. A exclusão foi executada pela API pública `delete_coordinate_map()`. Após a operação, Sam conferiu o registro/listagem e confirmou que os mapas excluídos não permaneciam registrados. Também limpou mapas de testes anteriores acumulados. Como teste negativo, forneceu um nome incorreto/inexistente; o script interrompeu a execução corretamente ao não encontrar o mapa selecionado. O resultado confirma o comportamento funcional de exclusão e a proteção contra prosseguir quando o mapa não existe.
 
 **Limite da evidência:** a saída integral do console não foi anexada; este registro se baseia no relato explícito de Sam sobre a execução, a inspeção do registro e o comportamento observado. A validação não comprova diretamente `ON DELETE CASCADE` no SQLite real. B3-PF-04 permanece dívida técnica deferida e não aprovada. As divergências de contexto/reprojeção também permanecem deferidas.
+
+
+## Fechamento operacional da P2.2 — 2026-11-29
+
+A P2.2-A/B/C está **CONCLUÍDA no escopo operacional aprovado**, na branch `feat/p2-accessibility-automation`:
+
+- P2.2-A: implementação, testes automatizados e build aprovados; operações físicas de interação/gestos anteriormente registradas e `type_text()` com PASS no campo comum de busca do Chrome/Moto G06 (Android 15/API 35).
+- P2.2-B: B1/B2/B3 fechadas operacionalmente; B3-PF-01, PF-02, PF-03 e PF-05 aprovados. B3-PF-04 permanece diferido.
+- P2.2-C: implementação, testes JVM/Python host e build debug aprovados; `delete_coordinate_map()` recebeu PASS funcional no cenário documentado, incluindo verificação de mapa inexistente.
+
+**Dívidas técnicas não aprovadas e fora do gate:** (1) comprovação direta de `ON DELETE CASCADE` no SQLite real (B3-PF-04); (2) validação física de divergências de pacote/orientação/contexto e comportamento de reprojeção. O fechamento não converte esses itens em PASS e não implica compatibilidade universal.
+
+Esta atualização é documental: nenhum teste/build foi executado e nenhum código de produção foi alterado nesta rodada. A branch permanece separada de `main`; nenhum merge foi realizado ou autorizado.

@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A: implementação, testes automatizados e build aprovados; validação física de `type_text()` autorizada para a próxima bateria, ainda sem resultado. P2.2-B (B1/B2/B3) fechada operacionalmente; a comprovação de `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C: implementação, testes automatizados e build aprovados; validação física de `delete_coordinate_map()` autorizada para a próxima bateria, ainda sem resultado. Divergências de pacote/orientação/contexto e reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`. Relatório físico: [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
+**Estado geral (fechamento operacional em 2026-11-29):** P2.0, P2.1-A/B/C e P2.2-A/B/C concluídas no escopo aprovado. P2.2-A: testes automatizados/build aprovados e validação física de `type_text()` PASS no campo comum de busca do Chrome/Moto G06. P2.2-B: B1/B2/B3 fechadas operacionalmente; B3-PF-04 (`ON DELETE CASCADE` no SQLite real) permanece dívida técnica deferida, não aprovada. P2.2-C: implementação, testes automatizados/build e validação física funcional de `delete_coordinate_map()` PASS no cenário documentado. Permanecem deferidas, não aprovadas e fora do gate da P2.2: (1) prova direta da cascata SQLite real; (2) validação física de divergências de pacote/orientação/contexto e reprojeção. P2.3, P2.4 e P2.5 não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`. Relatório físico: [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -283,7 +283,7 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - [x] Implementar `get_status`, `tap`, `swipe`, `scroll` e `type_text` na Bridge e na fachada Python, mantendo o worker serial existente. Não foi criado worker adicional.
 - [x] Serializar gestos até callback terminal/teardown; não bloquear main thread nem criar executor Python adicional. O coordenador despacha no handler principal e aguarda somente no worker Python.
 - [x] Restringir `type_text()` a campos comuns, focados e que aceitem `ACTION_SET_TEXT`; bloquear campos sensíveis e ambíguos, sem registrar o texto em logs. Consentimento excepcional para escrita sensível fica para fase futura.
-- [x] Executar cobertura automatizada para argumentos, coordenadas, timeout/fila, estados do serviço, callbacks, gestos e política de texto; testes JVM/Python host e build foram reportados como aprovados. A validação física de `type_text()` permanece pendente até a bateria autorizada em 2026-11-29; não marcar PASS antes do resultado observado.
+- [x] Executar cobertura automatizada para argumentos, coordenadas, timeout/fila, estados do serviço, callbacks, gestos e política de texto; testes JVM/Python host e build reportados como aprovados. `type_text()` recebeu PASS físico no Moto G06 para o campo comum de busca do Chrome, conforme registro de 2026-11-29; não inferir compatibilidade universal.
 - [x] Anunciar no catálogo somente operações implementadas e cobertas pelos testes correspondentes; o catálogo atual contém dez capacidades `screen.*` (conferido em `mobile/capabilities.py`).
 
 #### Registro de implementação P2.2-A — 2026-11-26
@@ -300,7 +300,7 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - O catálogo `mobile.capabilities` permanece inalterado e não anuncia nenhuma operação `screen.*` até que os testes correspondentes sejam executados e aprovados.
 - Nenhum build Gradle, APK ou teste Kotlin/JVM foi executado nesta rodada; validação física no Moto G06 permanece pendente.
 
-**Conferência posterior — 2026-11-28:** os testes automatizados JVM/Python host e o build debug da implementação foram reportados como aprovados; o catálogo foi atualizado posteriormente e hoje anuncia dez operações `screen.*`. A validação física da P2.2-A permanece parcial: `type_text()` não foi exercitada fisicamente e continua adiada. As linhas deste registro que descrevem testes/build pendentes representam o estado histórico em 2026-11-26, não o estado atual.
+**Conferência posterior — 2026-11-29:** os testes automatizados JVM/Python host e o build debug foram reportados como aprovados; o catálogo anuncia dez operações `screen.*`. A validação física de `type_text()` recebeu PASS no campo comum de busca do Chrome/Moto G06. As linhas acima que descrevem testes/build pendentes representam o estado histórico em 2026-11-26, não o estado atual.
 
 **Commits de implementação publicados:** `8eda85b` (coordenador), `b2aeb3a` (política de digitação), `caa51d9` (fachada Python), `23709f3` (erros), `bb13c92` (gateway), `ca89e4d` (capabilities XML), `0723c00` (operações do serviço), `8ff5321` (Bridge), `b2fd34b` (capacidade da fila), `8cbd418` (testes Python), `b402eff` (testes JVM) e ajustes `7f36551`/`c8cecb5`.
 **Gate P2.2-A:** operações básicas implementadas ponta a ponta, testes JVM/Python aprovados, build debug aprovado e validação física de toque/deslize/rolagem/digitação comum no Moto G06, com limites registrados.
@@ -810,3 +810,15 @@ Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprova�
 - **Limite da evidência:** o resultado foi confirmado pelo usuário; a saída integral do console não foi anexada ao repositório. A validação comprova o comportamento integrado observado neste campo comum do Chrome, não compatibilidade universal com todos os aplicativos/campos.
 
 **P2.2-A — validação física de `type_text()`: PASS no cenário documentado.** A validação física pendente da P2.2-A foi atendida para o fluxo testado. Não inferir cobertura de campos sensíveis, numéricos, somente leitura ou aplicativos que não exponham `ACTION_SET_TEXT`.
+
+
+## Fechamento operacional da P2.2 — 2026-11-29
+
+**Estado: CONCLUÍDA no escopo aprovado, nesta branch.** P2.2-A, P2.2-B e P2.2-C têm implementação, testes automatizados/build registrados e validações físicas exigidas para o gate operacional atual concluídas. A aprovação é limitada aos cenários efetivamente testados e não representa compatibilidade universal entre aplicativos, campos ou configurações de display.
+
+- **P2.2-A:** operações básicas com validação física prévia de toque/gestos e PASS de `type_text()` no campo comum de busca do Google Chrome, Moto G06 / Android 15 (API 35).
+- **P2.2-B:** B1/B2/B3 fechadas operacionalmente; captura, persistência, múltiplos pontos, desfazer, nomes duplicados e `tap_point` aprovados conforme relatório físico.
+- **P2.2-C:** listar/obter/excluir mapas e `tap_point` implementados; testes JVM/Python host e build debug aprovados; `delete_coordinate_map()` recebeu PASS funcional no cenário documentado, incluindo cenário negativo de mapa inexistente.
+- **Dívidas técnicas explicitamente fora do gate e NÃO aprovadas:** B3-PF-04 — comprovação direta de `ON DELETE CASCADE` no SQLite real; validação física de divergências de pacote/orientação/contexto e reprojeção. Permanecem rastreadas para trabalho futuro e não são convertidas em PASS pelo fechamento.
+
+**Resultado:** P2.2 fechada operacionalmente/documentalmente na branch `feat/p2-accessibility-automation`. Nenhum teste ou build foi executado nesta atualização documental. Nenhuma alteração de código foi feita; nenhum merge em `main` foi realizado ou autorizado.

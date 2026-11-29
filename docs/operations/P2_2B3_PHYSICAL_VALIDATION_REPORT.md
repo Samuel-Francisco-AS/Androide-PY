@@ -395,7 +395,7 @@ O gate operacional da P2.2-B foi atendido em 2026-11-28: B3-PF-01, PF-02, PF-03 
 - P2.2-C: as operações `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`, reprojeção e validação de contexto estão presentes no código; testes automatizados e build debug foram reportados como aprovados. A evidência física confirma captura/persistência/listagem/consulta, nomes duplicados, `tap_point` e exclusão funcional por `delete_coordinate_map()` (PASS registrado na seção 12.5).
 - Permanece sem evidência física registrada o comportamento diante de pacote/orientação/contexto de display divergentes; esse item foi deferido como dívida técnica. A exclusão funcional pela API foi validada com PASS, mas não substitui a prova SQLite de B3-PF-04.
 - A pendência B3-PF-04 (verificação SQLite real) é distinta da validação funcional da API `delete_coordinate_map()`; uma não substitui a outra.
-- P2.2-A mantém a limitação física de `type_text()` adiada. Nenhum destes registros autoriza merge em `main`.
+- P2.2-A recebeu PASS físico de `type_text()` no cenário Chrome/Moto G06 descrito na seção 12.4. O PASS não implica suporte universal. Nenhum destes registros autoriza merge em `main`.
 
 As seções anteriores que descrevem a B3 bloqueada antes do reteste são histórico cronológico, não o estado atual.
 
@@ -412,7 +412,7 @@ A próxima execução física foi delimitada por Sam a dois testes. Os casos aba
 - Usar um campo comum, focado e compatível com `ACTION_SET_TEXT`. A operação substitui o conteúdo atual; não testar append. Não usar campo de senha, sensível, numérico ou ambíguo.
 - Registrar retorno/código de erro e observar o campo no Instagram. `completed=True` comprova o estado terminal reportado pela API Android, não por si só o efeito visual pretendido.
 
-**Estado atualizado:** EXECUTADO — PASS no cenário descrito na seção 12.4.
+**Estado atualizado:** EXECUTADO — PASS no cenário descrito na seção 12.4. O procedimento abaixo é preservado como registro do plano autorizado à época.
 
 ### 12.2 P2.2-C — exclusão funcional por `delete_coordinate_map()`
 
@@ -422,7 +422,7 @@ A próxima execução física foi delimitada por Sam a dois testes. Os casos aba
 - Confirmar que `get_coordinate_map(nome_do_mapa)` falha com `ScreenError(code="MAP_NOT_FOUND")`.
 - Registrar retorno e evidência observável. Este caso valida o contrato funcional da API, não a remoção física das linhas filhas no SQLite.
 
-**Estado:** AUTORIZADO — PENDENTE DE EXECUÇÃO.
+**Estado histórico no momento da redação:** AUTORIZADO — PENDENTE DE EXECUÇÃO. O resultado posterior está registrado na seção 12.5.
 
 ### 12.3 Itens explicitamente deferidos
 
@@ -466,3 +466,14 @@ Os dois itens acima permanecem não aprovados, sem resultado PASS, e fora do esc
 **Limite da evidência:** a saída integral do console não foi anexada; o relatório registra o relato explícito do usuário e as verificações que ele informou ter realizado. A exclusão funcional não comprova diretamente `ON DELETE CASCADE` no SQLite real. B3-PF-04 permanece deferido e não aprovado. Divergências de pacote/orientação/contexto e reprojeção também permanecem fora da bateria aprovada.
 
 **Estado da bateria física autorizada:** P2.2-A / `type_text()` — PASS no cenário testado; P2.2-C / `delete_coordinate_map()` — PASS no cenário testado. Dívidas técnicas deferidas permanecem explicitamente não aprovadas.
+
+
+## 13. Fechamento da P2.2 — 2026-11-29
+
+A P2.2-A/B/C está **FECHADA operacionalmente no escopo aprovado**. Os dois casos físicos adicionais autorizados foram executados: `type_text()` — PASS no campo comum de busca do Chrome/Moto G06 (seção 12.4); `delete_coordinate_map()` — PASS funcional no cenário documentado (seção 12.5). A bateria B3 permanece com B3-PF-01, PF-02, PF-03 e PF-05 aprovados e B3-PF-04 formalmente diferido.
+
+**Dívidas técnicas que permanecem NÃO APROVADAS e fora do gate:**
+1. B3-PF-04 — comprovação direta de `ON DELETE CASCADE` no SQLite real; a exclusão funcional pela API não comprova a cascata no banco.
+2. Validação física de divergências de pacote/orientação/contexto e do comportamento de reprojeção.
+
+O resultado é limitado aos cenários e ao dispositivo documentados; não declara compatibilidade universal. Esta atualização apenas reconcilia a documentação, sem novos testes/build ou alterações de código. Não houve merge em `main`.

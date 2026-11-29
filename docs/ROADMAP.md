@@ -1,7 +1,7 @@
 # Roadmap de Desenvolvimento
 
 **Projeto:** Androide PY  
-**Status:** P0/P1 integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada e verificada por testes/build; validação física funcional de `delete_coordinate_map()` aprovada no cenário documentado. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Status:** P0/P1 integradas em `main`. P2.0, P2.1-A/B/C e P2.2-A/B/C concluídas no escopo operacional aprovado, na branch `feat/p2-accessibility-automation`. `type_text()` e `delete_coordinate_map()` receberam PASS físico nos cenários documentados. Permanecem deferidas e não aprovadas: prova direta de `ON DELETE CASCADE` no SQLite real e validação física de divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Sem merge em `main`.
 **Estratégia:** entregas incrementais, testes automatizados e validação física.
 
 ## Diretrizes
@@ -75,7 +75,7 @@ Entregas:
 
 **Objetivo:** permitir automações geométricas e semânticas por meio de um AccessibilityService nativo, habilitado explicitamente pelo usuário, mantendo Python como API pública e Kotlin como integração Android.
 
-**Estado atual:** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; `type_text()` aguarda validação física autorizada. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada, testada automaticamente e compilada; `delete_coordinate_map()` recebeu PASS físico no cenário documentado. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Estado atual:** P2.0, P2.1-A/B/C e P2.2-A/B/C concluídas no escopo operacional aprovado. `type_text()` recebeu PASS físico no campo comum de busca do Chrome/Moto G06; `delete_coordinate_map()` recebeu PASS funcional no cenário documentado. P2.2-B está fechada operacionalmente. Permanecem deferidas e não aprovadas a prova de `ON DELETE CASCADE` no SQLite real e a validação física de divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 
 ### P2.0 — Preparação, baseline e contratos
 - Confirmar código/branch, SDKs e dispositivo real.
@@ -98,9 +98,9 @@ A configuração inicial da P2.1 recebia somente `typeWindowStateChanged`. Na P2
 
 A execução foi aprovada em três subetapas:
 
-- **P2.2-A — Núcleo de interação:** habilitar somente as capabilities Android necessárias; implementar coordenador/fila e protocolo operacional; `get_status`, `tap`, `type_text`, `swipe` e `scroll`; serializar gestos; aplicar timeout/cancelamento lógico; expor fachada Python e anunciar individualmente somente operações implementadas e testadas. `type_text()` inicialmente atua apenas em campos comuns; campos sensíveis ou ambíguos são bloqueados. Exceções por consentimento explícito para preenchimento sensível ficam para fase futura.
+- **P2.2-A — Núcleo de interação (CONCLUÍDA):** capabilities Android necessárias, coordenador/fila e protocolo operacional; `get_status`, `tap`, `type_text`, `swipe` e `scroll`; serialização de gestos, timeout/cancelamento lógico, fachada Python e catálogo de capacidades. Testes JVM/Python host e build debug aprovados. `type_text()` recebeu PASS físico no campo comum de busca do Chrome/Moto G06; campos sensíveis ou ambíguos permanecem bloqueados.
 - **P2.2-B — Captura e persistência dos mapas:** B1/B2/B3 fechadas operacionalmente em 2026-11-28 após revisão, testes automatizados, build e bateria física complementar. Captura múltipla, desfazer, nomes duplicados, persistência e `tap_point` foram exercitados no Moto G06. B3-PF-04 (prova física de `ON DELETE CASCADE` no SQLite real) foi diferido por decisão de Sam e permanece dívida técnica não aprovada. O risco de migração Room schema 2 → 3 foi comunicado antes da instalação e a autorização foi registrada.
-- **P2.2-C — Reutilização e validação integrada:** operações de listar/obter/excluir mapas e `tap_point`, reprojeção e validação de contexto implementadas; testes JVM/Python host e build debug aprovados. Validação física parcial confirma captura/persistência/listagem/consulta, nomes duplicados e `tap_point`; exclusão de mapa e divergências de contexto/reprojeção ainda precisam de evidência física. A etapa permanece aberta, sem impedir o fechamento operacional da P2.2-B.
+- **P2.2-C — Reutilização e validação integrada (CONCLUÍDA no escopo aprovado):** operações de listar/obter/excluir mapas e `tap_point`, reprojeção e validação de contexto implementadas; testes JVM/Python host e build debug aprovados. Validação física confirma captura/persistência/listagem/consulta, nomes duplicados, `tap_point` e exclusão funcional por `delete_coordinate_map()`. A validação física de divergências de contexto/reprojeção foi deferida como dívida técnica não aprovada.
 
 **Restrições transversais:** não criar outro worker Python ou banco; não bloquear a main thread; não solicitar `SYSTEM_ALERT_WINDOW`; não implementar screenshot/OCR, monitoramento contínuo ou leitura semântica ampla nesta etapa. O overlay intercepta intencionalmente os toques somente durante a captura.
 
@@ -124,7 +124,7 @@ A execução foi aprovada em três subetapas:
 
 **Decisões transversais P2:** a API dos scripts é síncrona, Kotlin é assíncrono internamente e a espera ocorre somente no worker serial Python; conteúdo comum é consultado sob demanda; campos sensíveis são bloqueados por padrão; consentimentos de leitura e escrita são independentes; saídas de execuções com acesso sensível não são persistidas por padrão e exigem consentimento separado para retenção; scripts não possuem sandbox e podem usar rede; screenshots, OCR e notificações ficam fora do escopo inicial; mapas são mínimos, locais e não exportados/transmitidos automaticamente. Consulte ADR-0008, ADR-0009 e os contratos operacionais P2.
 
-**Gate P2:** nenhuma capacidade é considerada concluída apenas por existir no contrato. Exigir implementação, testes, build e validação física conforme critérios da subetapa; documentar limitações por app/versão Android. P2.2-B está fechada operacionalmente; P2.2-C permanece com validação física parcial; P2.3–P2.5 ainda não iniciadas.
+**Gate P2:** nenhuma capacidade é considerada concluída apenas por existir no contrato. Exigir implementação, testes, build e validação física conforme critérios da subetapa; documentar limitações por app/versão Android. P2.2-A/B/C estão fechadas operacionalmente no escopo aprovado; dívidas técnicas deferidas permanecem não aprovadas e rastreadas. P2.3–P2.5 ainda não iniciadas.
 
 ## P3 — Notificações e eventos
 
@@ -229,3 +229,10 @@ Um marco só será considerado concluído quando:
 - **P2.2-A:** `type_text()` recebeu PASS físico no Moto G06 / Android 15 (API 35), com campo comum de busca do Google Chrome. O ponto persistido foi acionado por `tap_point()` e o texto de teste foi inserido. O PASS é limitado ao cenário observado.
 - **P2.2-C:** `delete_coordinate_map()` recebeu PASS físico: exclusão confirmada no registro/listagem e cenário com nome inexistente interrompido corretamente. O resultado é limitado ao comportamento funcional observado.
 - **Dívidas técnicas deferidas:** comprovação direta de `ON DELETE CASCADE` no SQLite real e validação de divergências de contexto/reprojeção permanecem não aprovadas e fora da bateria atual.
+
+
+### Fechamento operacional da P2.2 — 2026-11-29
+
+P2.2-A, P2.2-B e P2.2-C foram concluídas no escopo operacional aprovado, com implementação, testes/build registrados e validações físicas correspondentes aos critérios acordados. `type_text()` e `delete_coordinate_map()` receberam PASS nos cenários documentados no Moto G06.
+
+Permanecem como dívidas técnicas deferidas e não aprovadas: (1) comprovação direta de `ON DELETE CASCADE` no SQLite real; (2) validação física de divergências de pacote/orientação/contexto e comportamento de reprojeção. Esses itens não foram convertidos em PASS nem bloqueiam o fechamento operacional atual por decisão de escopo registrada. P2.3–P2.5 continuam não iniciadas; nenhum merge em `main` foi realizado ou autorizado.

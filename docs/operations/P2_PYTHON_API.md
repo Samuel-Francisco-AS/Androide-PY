@@ -225,7 +225,7 @@ A revisão de privacidade P2.0.8 e os ADRs-0008/0009 foram concluídos e aceitos
 - Verificação automatizada B3 reportada por Sam em 2026-11-28: testes Python host — 28/28 PASS; `:app:testDebugUnitTest` — `BUILD SUCCESSFUL` (sem total de testes preservado nesta evidência); `:app:assembleDebug` — `BUILD SUCCESSFUL`.
 - Validação física registrada: overlay/timer/cancelamento/adição/desfazer/conclusão; persistência e recuperação de mapas; múltiplos pontos; rejeição de nomes duplicados e colisão de nome de mapa; execução de `tap_point` com pontos persistidos. Ver `P2_2B3_PHYSICAL_VALIDATION_REPORT.md`.
 - Validações físicas funcionais concluídas na bateria autorizada: `type_text()` e `delete_coordinate_map()` (PASS nos cenários documentados). Dívidas técnicas deferidas, fora desta bateria: prova de `ON DELETE CASCADE` no SQLite real e testes físicos de divergências de pacote/orientação/contexto e reprojeção. Nenhum desses itens deferidos está aprovado.
-- P2.2-B está fechada operacionalmente. P2.2-C tem implementação e verificação automatizada/build concluídas, mas validação física parcial. P2.3 e P2.4 definirão as capacidades de consulta e identificação semântica; não fazem parte desta API v1.
+- P2.2-A/B/C estão fechadas operacionalmente no escopo aprovado. `type_text()` e `delete_coordinate_map()` receberam PASS físico nos cenários documentados. Permanecem deferidas e não aprovadas a prova direta de `ON DELETE CASCADE` no SQLite real e a validação física de divergências de contexto/reprojeção. P2.3 e P2.4 definirão as capacidades de consulta e identificação semântica; não fazem parte desta API v1.
 
 ## 6. Diagnóstico persistente — `mobile.diagnostics`
 
