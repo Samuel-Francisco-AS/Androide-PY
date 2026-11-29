@@ -6,7 +6,7 @@ Androide PY é um projeto experimental de aplicativo Android que permite criar, 
 
 O projeto adota uma arquitetura *Python-first* com integração Android nativa: Python concentra a lógica de automação e orquestração; Kotlin fornece a integração com o sistema operacional, os serviços Android e a interface do aplicativo.
 
-> **Status:** P0 e P1 concluídas e integradas em `main`; itens diferidos da P1 permanecem documentados. P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A implementada, com testes automatizados/build concluídos e validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 e B2 concluídas no escopo de implementação/revisão/testes JVM/build; B2 passou nos 63 testes JVM da suíte (16 específicos) e no build debug em 2026-11-28. Validação física integrada e B3 pendentes. Nenhuma capacidade `screen.*` é anunciada no catálogo.
+> **Status:** P0 e P1 concluídas e integradas em `main`; itens diferidos da P1 permanecem documentados. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
 
 ## Objetivos
 
