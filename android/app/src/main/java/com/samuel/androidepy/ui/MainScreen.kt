@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -92,6 +93,8 @@ fun WorkspaceScreen(application: AndroidePyApplication, editorRequestKey: Int = 
     var feedback by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<ScriptEntity?>(null) }
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var newScriptName by remember { mutableStateOf("") }
     var pendingExport by remember { mutableStateOf("") }
     var exportName by remember { mutableStateOf("script.py") }
 
@@ -202,18 +205,8 @@ fun WorkspaceScreen(application: AndroidePyApplication, editorRequestKey: Int = 
                 feedback = feedback,
                 errorMessage = errorMessage,
                 onCreate = {
-                    scope.launch {
-                        try {
-                            val created = withContext(Dispatchers.IO) {
-                                repository.create("Novo script")
-                            }
-                            selectedScriptId = created.id
-                            feedback = ""
-                            errorMessage = ""
-                        } catch (error: Exception) {
-                            errorMessage = error.message ?: "Não foi possível criar o script."
-                        }
-                    }
+                    newScriptName = ""
+                    showCreateDialog = true
                 },
                 onImport = { importLauncher.launch(arrayOf("text/x-python", "text/plain")) },
                 onOpen = { selectedScriptId = it },
@@ -257,6 +250,44 @@ fun WorkspaceScreen(application: AndroidePyApplication, editorRequestKey: Int = 
                 onError = { errorMessage = it; feedback = "" }
             )
         }
+    }
+
+    if (showCreateDialog) {
+        AlertDialog(
+            onDismissRequest = { showCreateDialog = false },
+            title = { Text("Novo script") },
+            text = {
+                OutlinedTextField(
+                    value = newScriptName,
+                    onValueChange = { newScriptName = it },
+                    label = { Text("Nome do script") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newScriptName.isNotBlank(),
+                    onClick = {
+                        scope.launch {
+                            try {
+                                val created = withContext(Dispatchers.IO) {
+                                    repository.create(newScriptName.trim())
+                                }
+                                selectedScriptId = created.id
+                                feedback = ""
+                                errorMessage = ""
+                                showCreateDialog = false
+                            } catch (error: Exception) {
+                                errorMessage = error.message ?: "Não foi possível criar o script."
+                            }
+                        }
+                    }
+                ) { Text("Criar e abrir") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCreateDialog = false }) { Text("Cancelar") }
+            }
+        )
     }
 
     pendingDelete?.let { script ->
@@ -383,25 +414,35 @@ private fun LibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(filtered, key = { it.id }) { script ->
+                    var menuExpanded by remember(script.id) { mutableStateOf(false) }
                     Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
-                            Text(script.name, style = MaterialTheme.typography.titleMedium)
-                            if (script.description.isNotBlank()) {
-                                Text(script.description, style = MaterialTheme.typography.bodySmall)
+                            Column(
+                                modifier = Modifier.weight(1f).clickable { onOpen(script.id) },
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(script.name, style = MaterialTheme.typography.titleMedium)
+                                if (script.description.isNotBlank()) {
+                                    Text(script.description, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                }
+                                Text(
+                                    "Atualizado em ${java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date(script.updatedAtEpochMs))}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
-                            Text(
-                                "Atualizado: ${script.updatedAtEpochMs}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Button(onClick = { onOpen(script.id) }) { Text("Abrir") }
-                                TextButton(onClick = { onDuplicate(script) }) { Text("Duplicar") }
-                                TextButton(onClick = { onExport(script) }) { Text("Exportar") }
-                                TextButton(onClick = { onDelete(script) }) { Text("Excluir") }
+                            Box {
+                                TextButton(onClick = { menuExpanded = true }) { Text("⋮") }
+                                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                                    DropdownMenuItem(text = { Text("Abrir") }, onClick = { menuExpanded = false; onOpen(script.id) })
+                                    DropdownMenuItem(text = { Text("Duplicar") }, onClick = { menuExpanded = false; onDuplicate(script) })
+                                    DropdownMenuItem(text = { Text("Exportar") }, onClick = { menuExpanded = false; onExport(script) })
+                                    DropdownMenuItem(text = { Text("Excluir") }, onClick = { menuExpanded = false; onDelete(script) })
+                                }
                             }
                         }
                     }
