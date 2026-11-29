@@ -60,7 +60,7 @@ import org.json.JSONArray
 private const val MAX_SCRIPT_BYTES = 1_048_576
 
 @Composable
-fun MainScreen(application: AndroidePyApplication) {
+fun WorkspaceScreen(application: AndroidePyApplication, editorRequestKey: Int = 0) {
     val repository = application.scriptRepository
     val executionRepository = application.scriptExecutionRepository
     val executor = application.scriptExecutor
@@ -156,21 +156,14 @@ fun MainScreen(application: AndroidePyApplication) {
     }
 
     LaunchedEffect(repository) {
-        if (!initialized) {
-            try {
-                val initialScripts = withContext(Dispatchers.IO) { repository.observeAll().first() }
-                if (initialScripts.isEmpty()) {
-                    val defaultScript = withContext(Dispatchers.IO) { repository.getOrCreateDefault() }
-                    selectedScriptId = defaultScript.id
-                } else {
-                    selectedScriptId = initialScripts.first().id
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                errorMessage = error.message ?: "Não foi possível carregar a biblioteca."
-            } finally {
-                initialized = true
+        initialized = true
+    }
+
+    LaunchedEffect(editorRequestKey, scripts) {
+        if (editorRequestKey > 0 && selectedScriptId == null) {
+            selectedScriptId = scripts.firstOrNull()?.id
+            if (selectedScriptId == null) {
+                feedback = "Crie ou importe um script antes de abrir o editor."
             }
         }
     }
@@ -355,10 +348,6 @@ private fun LibraryScreen(
         modifier = Modifier.fillMaxSize().padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        AccessibilitySettingsCard(
-            status = accessibilityStatus,
-            onOpenSettings = onOpenAccessibilitySettings
-        )
         Text("Androide PY", style = MaterialTheme.typography.headlineLarge)
         Text("Biblioteca de scripts", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
