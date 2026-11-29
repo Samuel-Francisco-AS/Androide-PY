@@ -398,3 +398,36 @@ O gate operacional da P2.2-B foi atendido em 2026-11-28: B3-PF-01, PF-02, PF-03 
 - P2.2-A mantém a limitação física de `type_text()` adiada. Nenhum destes registros autoriza merge em `main`.
 
 As seções anteriores que descrevem a B3 bloqueada antes do reteste são histórico cronológico, não o estado atual.
+
+
+## 12. Nova bateria física autorizada — 2026-11-29
+
+A próxima execução física foi delimitada por Sam a dois testes. Os casos abaixo estão autorizados, mas **ainda não executados**; portanto, não possuem resultado PASS/FAIL.
+
+### 12.1 P2.2-A — `type_text()` após navegação por pontos salvos
+
+- Abrir o Instagram pelo script de teste.
+- Executar dois `tap_point(map_name, point_name)` em pontos diferentes, preenchidos por Sam conforme o mapa/tela de teste.
+- Executar `type_text(text)` com texto de teste preenchido por Sam.
+- Usar um campo comum, focado e compatível com `ACTION_SET_TEXT`. A operação substitui o conteúdo atual; não testar append. Não usar campo de senha, sensível, numérico ou ambíguo.
+- Registrar retorno/código de erro e observar o campo no Instagram. `completed=True` comprova o estado terminal reportado pela API Android, não por si só o efeito visual pretendido.
+
+**Estado:** AUTORIZADO — PENDENTE DE EXECUÇÃO.
+
+### 12.2 P2.2-C — exclusão funcional por `delete_coordinate_map()`
+
+- Criar/selecionar um mapa de teste descartável e confirmar sua existência por `get_coordinate_map()` ou `list_coordinate_maps()`.
+- Executar `delete_coordinate_map(nome_do_mapa)`.
+- Confirmar que o mapa não consta mais em `list_coordinate_maps()`.
+- Confirmar que `get_coordinate_map(nome_do_mapa)` falha com `ScreenError(code="MAP_NOT_FOUND")`.
+- Registrar retorno e evidência observável. Este caso valida o contrato funcional da API, não a remoção física das linhas filhas no SQLite.
+
+**Estado:** AUTORIZADO — PENDENTE DE EXECUÇÃO.
+
+### 12.3 Itens explicitamente deferidos
+
+1. **B3-PF-04 — `ON DELETE CASCADE` no SQLite real:** dívida técnica deferida. A ausência do mapa na API não prova a remoção das linhas filhas; não executar nesta bateria.
+2. **Divergências de pacote/orientação/contexto e reprojeção:** dívida técnica deferida. Não executar nesta bateria.
+
+Os dois itens acima permanecem não aprovados, sem resultado PASS, e fora do escopo autorizado para esta rodada. A validação funcional de `delete_coordinate_map()` não substitui B3-PF-04. A execução destes casos não foi realizada por esta atualização documental.
+
