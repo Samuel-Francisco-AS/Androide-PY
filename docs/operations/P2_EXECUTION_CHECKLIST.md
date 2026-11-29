@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01 a B3-PF-05 foi definida na seção 3.26 e permanece pendente. A P2.2-B só poderá ser fechada após execução, evidência e aprovação dos cinco testes, além da conferência final dos registros. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
+**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01 e B3-PF-02 está aprovada; B3-PF-03 teve aprovação parcial da duplicidade de pontos, permanecendo pendente a colisão de nome de mapa; B3-PF-04 e B3-PF-05 permanecem pendentes. A P2.2-B só poderá ser fechada após execução, evidência e aprovação dos cinco testes, além da conferência final dos registros. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -743,11 +743,12 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 ### B3-PF-03 — Rejeição de nomes duplicados
 
-- [ ] Em um mesmo mapa, tentar adicionar dois pontos com o mesmo nome, respeitando exatamente a regra de normalização/case definida pelo contrato.
-- [ ] Confirmar que a segunda inclusão é rejeitada de forma clara e que o primeiro ponto permanece intacto.
-- [ ] Verificar também a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original.
-- [ ] Consultar os mapas e pontos pela API Python após a tentativa.
-- **PASS:** duplicidades são rejeitadas conforme o contrato, sem sobrescrita, perda ou duplicação de dados; o estado da captura continua consistente.
+- [x] Em um mesmo mapa, tentar adicionar dois pontos com nomes equivalentes após normalização/case (`ponto_a` e `PONTO_A`).
+- [x] Confirmar que a segunda inclusão foi rejeitada e que o primeiro ponto permaneceu intacto.
+- [ ] Verificar a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original. (Não reportado como executado nesta sessão.)
+- [x] Consultar o mapa persistido pela API Python e confirmar somente `ponto_a` e `ponto_b`.
+- **Resultado físico parcial — PASS da duplicidade de pontos (2026-11-28, Moto G06 / Android 15/API 35):** Sam confirmou que `PONTO_A` foi rejeitado após `ponto_a`, que `ponto_b` foi aceito e que o mapa persistido continha somente `ponto_a` e `ponto_b`.
+- **Estado do caso composto:** parcial; a colisão de nome de mapa não foi reportada como executada e permanece pendente. Não declarar B3-PF-03 integralmente aprovado até essa verificação.
 - **Regra conferida antes do teste:** `CoordinateCaptureRegistry.addPoint()` aplica `trim()` ao nome e rejeita duplicidade com `equals(..., ignoreCase = true)`. Portanto, nomes de pontos são comparados sem diferenciar maiúsculas/minúsculas e espaços externos são removidos antes da comparação. A API pública documenta `MAP_ALREADY_EXISTS` para nome de mapa já existente, mas não especifica normalização/case; o teste de mapa duplicado deve usar exatamente o mesmo nome, sem inferir comportamento para variações.
 
 ### B3-PF-04 — Exclusão e cascata no SQLite real
