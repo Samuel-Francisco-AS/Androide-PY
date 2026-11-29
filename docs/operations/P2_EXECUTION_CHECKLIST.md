@@ -774,8 +774,8 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 ### Critérios de encerramento da P2.2-B
 
-- [ ] B3-PF-01 a B3-PF-05 executados e classificados individualmente.
-- [ ] Evidências e resultados reais registrados no relatório físico.
+- [x] B3-PF-01, B3-PF-02 e B3-PF-03 aprovados; B3-PF-04 formalmente diferido como dívida técnica futura, fora do gate atual; B3-PF-05 pendente.
+- [ ] B3-PF-05 aprovado e evidências/resultados registrados no relatório físico.
 - [ ] Testes automatizados/build já aprovados permanecem associados ao HEAD efetivamente validado; qualquer mudança de código posterior exige nova verificação aplicável.
 - [ ] Histórico do Teste 2/15 original FAIL preservado, com o reteste posterior PASS documentado separadamente.
 - [ ] Nenhum caso pendente é marcado como PASS por inferência.
