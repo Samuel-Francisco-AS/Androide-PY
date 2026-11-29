@@ -2,7 +2,7 @@
 
 **Projeto:** Androide PY  
 **Tipo:** aplicativo Android local de automação programável  
-**Status:** P0 e P1 concluídas e integradas em `main`; P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A implementada, testada/build concluído e validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 e B2 implementadas, revisadas, testadas em JVM e compiladas; 63/63 testes JVM e build debug aprovados em 2026-11-28. A validação física integrada e B3 permanecem pendentes.
+**Status:** P0 e P1 concluídas e integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
 
 ## 1. Resumo
 
