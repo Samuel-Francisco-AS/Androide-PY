@@ -4,11 +4,11 @@
 **Fase:** P-UI-UX — Reestruturação da interface e experiência de uso  
 **Etapa:** P-UI-UX.2 — Arquitetura e Identidade Visual  
 **Estado:** decisões documentais concluídas em 2026-11-29; implementação não iniciada  
-**Branch de planejamento:** \`docs/p-ui-ux-planning\`
+**Branch de planejamento:** `docs/p-ui-ux-planning`
 
 ## 1. Objetivo e fronteiras
 
-Este documento transforma os requisitos de \`UX_REQUIREMENTS.md\` em decisões de arquitetura de interface, interação e identidade visual. Ele orienta a futura implementação sem autorizar alterações no runtime Python, persistência, Android Bridge ou contratos funcionais P1/P2.
+Este documento transforma os requisitos de `UX_REQUIREMENTS.md` em decisões de arquitetura de interface, interação e identidade visual. Ele orienta a futura implementação sem autorizar alterações no runtime Python, persistência, Android Bridge ou contratos funcionais P1/P2.
 
 A arquitetura deverá preservar os repositórios, serviços e gerenciadores application-scoped existentes. A reforma reorganiza a apresentação e a experiência; não deve recriar bancos, workers ou serviços de execução.
 
@@ -43,12 +43,12 @@ O My-CT será tratado como base de engenharia de interface e fonte de componente
 
 | Elemento My-CT | Decisão para Androide-PY |
 |---|---|
-| \`AppShell\` / \`ModalNavigationDrawer\` | Reutilizar o padrão e adaptar a composição ao conjunto de três destinos |
-| \`AppSection\` e navegação por seção | Reutilizar o conceito de destino explícito e estado de seleção |
-| \`DrawerOpeningGesture\` | Reutilizar/adaptar a arbitragem de gesto, com testes específicos no editor e no Moto G06 |
-| \`MyCtTheme\` / \`MyCtGeometry\` | Adaptar tokens e geometrias para a identidade aprovada |
-| \`MyCtButton\`, \`MyCtTextButton\`, toggles e painéis | Reutilizar/adaptar seletivamente |
-| \`NavigationMotion\` | Reutilizar a direção e a duração como referência; reduzir efeitos no editor |
+| `AppShell` / `ModalNavigationDrawer` | Reutilizar o padrão e adaptar a composição ao conjunto de três destinos |
+| `AppSection` e navegação por seção | Reutilizar o conceito de destino explícito e estado de seleção |
+| `DrawerOpeningGesture` | Reutilizar/adaptar a arbitragem de gesto, com testes específicos no editor e no Moto G06 |
+| `MyCtTheme` / `MyCtGeometry` | Adaptar tokens e geometrias para a identidade aprovada |
+| `MyCtButton`, `MyCtTextButton`, toggles e painéis | Reutilizar/adaptar seletivamente |
+| `NavigationMotion` | Reutilizar a direção e a duração como referência; reduzir efeitos no editor |
 | Componentes de telas operacionais | Reutilizar padrões de hierarquia, estado, diálogo e feedback; não transplantar telas de domínio |
 
 Código copiado ou adaptado deve manter avisos de autoria/licença pertinentes e ser identificado como alterado quando aplicável. Não importar dependências do My-CT sem justificativa própria.
@@ -57,19 +57,19 @@ Código copiado ou adaptado deve manter avisos de autoria/licença pertinentes e
 
 - O shell é proprietário do destino atual, do estado do drawer e do identificador do script em edição.
 - A biblioteca observa scripts pelo repositório existente e solicita operações ao repositório; não mantém uma segunda fonte de verdade.
-- O editor mantém um rascunho de apresentação para os campos editáveis e deriva um estado \`dirty\` comparando o rascunho com o último estado persistido.
+- O editor mantém um rascunho de apresentação para os campos editáveis e deriva um estado `dirty` comparando o rascunho com o último estado persistido.
 - O editor comunica salvar, executar, exportar e consultar históricos por contratos explícitos; não acessa DAOs diretamente.
 - Console e histórico observam os fluxos existentes do executor e do repositório de execuções.
 - Configurações consulta gateways/serviços existentes; não cria uma segunda instância do AccessibilityService ou do gateway.
 - Estado efêmero de painéis (aberto/fechado, altura, aba selecionada) não deve ser persistido no Room.
 
-A escolha entre \`ViewModel\` e um state holder Compose será feita na implementação após conferir os proprietários atuais dos estados. Não introduzir uma nova biblioteca de gerenciamento de estado apenas por preferência arquitetural.
+A escolha entre `ViewModel` e um state holder Compose será feita na implementação após conferir os proprietários atuais dos estados. Não introduzir uma nova biblioteca de gerenciamento de estado apenas por preferência arquitetural.
 
 ## 3. Navegação e arbitragem de gestos
 
 ### 3.1 Menu lateral global
 
-Adotar o padrão \`ModalNavigationDrawer\` do My-CT, adaptado ao Androide-PY:
+Adotar o padrão `ModalNavigationDrawer` do My-CT, adaptado ao Androide-PY:
 
 - menu disponível nos três destinos;
 - seleção de destino fecha o menu;
@@ -156,7 +156,7 @@ Não duplicar o estado real dos serviços. Exibir estados observáveis fornecido
 
 ## 5. Salvamento, rascunho e execução
 
-O contrato atual precisa ser corrigido na implementação: o editor chama \`saveCurrent()\` ao voltar e antes de executar. Isso produz persistência implícita incompatível com o requisito de salvamento manual.
+O contrato atual precisa ser corrigido na implementação: o editor chama `saveCurrent()` ao voltar e antes de executar. Isso produz persistência implícita incompatível com o requisito de salvamento manual.
 
 Decisão de UX:
 
@@ -169,16 +169,16 @@ Decisão de UX:
 
 A opção de executar um rascunho sem persistir não faz parte da primeira implementação: o modelo atual de histórico associa execução ao script/versão persistidos. Essa capacidade exigiria evolução explícita do snapshot de execução e não deve ser improvisada na camada visual.
 
-O estado \`dirty\` deve considerar todos os campos persistíveis do script (nome, descrição, tags, parâmetros, dependências e código), não apenas o código.
+O estado `dirty` deve considerar todos os campos persistíveis do script (nome, descrição, tags, parâmetros, dependências e código), não apenas o código.
 
 ## 6. Editor de código: decisão de componente
 
-O \`BasicTextField\` atual é insuficiente para a experiência planejada: oferece realce lexical simples e numeração de linhas, mas não fornece o conjunto de edição de código esperado (undo/redo robusto, busca/substituição, indentação, pares de delimitadores, minimapa ou extensibilidade de linguagem).
+O `BasicTextField` atual é insuficiente para a experiência planejada: oferece realce lexical simples e numeração de linhas, mas não fornece o conjunto de edição de código esperado (undo/redo robusto, busca/substituição, indentação, pares de delimitadores, minimapa ou extensibilidade de linguagem).
 
 O Sora Editor é o candidato prioritário e sua avaliação está em [SORA_EDITOR_EVALUATION.md](SORA_EDITOR_EVALUATION.md), com decisão registrada no [ADR-0010](../adr/0010-sora-editor.md).
 
 Decisões:
-- hospedar o \`CodeEditor\` por \`AndroidView\`;
+- hospedar o `CodeEditor` por `AndroidView`;
 - manter o estado persistível do documento no modelo do Androide-PY e sincronizá-lo com o buffer do Sora;
 - configurar linguagem Python e gramática TextMate;
 - adotar tema próprio alinhado aos tokens Androide-PY;
@@ -205,21 +205,21 @@ A paleta abaixo é a base aprovada para o primeiro sistema visual. Ela deriva da
 
 | Token | Valor | Uso |
 |---|---|---|
-| \`background\` | \`#070908\` | fundo principal |
-| \`surface\` | \`#131613\` | cartões e superfícies base |
-| \`surfaceElevated\` | \`#1C1E19\` | painéis e menus elevados |
-| \`surfaceRaised\` | \`#25261F\` | superfícies de maior elevação |
-| \`primary\` | \`#F0B83E\` | ação primária, foco e seleção |
-| \`secondary\` | \`#D6A44C\` | realces secundários |
-| \`bronze\` | \`#A97831\` | contornos e detalhes |
-| \`onPrimary\` | \`#201707\` | texto/ícone sobre dourado |
-| \`primaryContainer\` | \`#332714\` | seleção e realce contido |
-| \`textPrimary\` | \`#F1EDE4\` | texto principal |
-| \`textSecondary\` | \`#B9B2A5\` | texto auxiliar |
-| \`outline\` | \`#383327\` | divisores e contornos discretos |
-| \`success\` | \`#79C2A0\` | sucesso/estado conectado |
-| \`warning\` | \`#E4B35A\` | aviso/estado pendente |
-| \`error\` | \`#E38F83\` | erro e ação destrutiva |
+| `background` | `#070908` | fundo principal |
+| `surface` | `#131613` | cartões e superfícies base |
+| `surfaceElevated` | `#1C1E19` | painéis e menus elevados |
+| `surfaceRaised` | `#25261F` | superfícies de maior elevação |
+| `primary` | `#F0B83E` | ação primária, foco e seleção |
+| `secondary` | `#D6A44C` | realces secundários |
+| `bronze` | `#A97831` | contornos e detalhes |
+| `onPrimary` | `#201707` | texto/ícone sobre dourado |
+| `primaryContainer` | `#332714` | seleção e realce contido |
+| `textPrimary` | `#F1EDE4` | texto principal |
+| `textSecondary` | `#B9B2A5` | texto auxiliar |
+| `outline` | `#383327` | divisores e contornos discretos |
+| `success` | `#79C2A0` | sucesso/estado conectado |
+| `warning` | `#E4B35A` | aviso/estado pendente |
+| `error` | `#E38F83` | erro e ação destrutiva |
 
 A cor dourada não deve ser aplicada a todos os textos. Preservar contraste e hierarquia, especialmente no código e no console. Contraste de texto, estados de foco e legibilidade devem ser verificados na implementação antes de declarar conformidade de acessibilidade.
 

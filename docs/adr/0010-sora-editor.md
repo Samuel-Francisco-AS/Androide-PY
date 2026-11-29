@@ -7,9 +7,9 @@
 
 ## Contexto
 
-O editor atual do Androide-PY é baseado em \`BasicTextField\`, com numeração de linhas e realce lexical simples. A direção de UX exige que o código seja o foco da tela e que a edição ofereça recursos mais adequados a um ambiente de desenvolvimento.
+O editor atual do Androide-PY é baseado em `BasicTextField`, com numeração de linhas e realce lexical simples. A direção de UX exige que o código seja o foco da tela e que a edição ofereça recursos mais adequados a um ambiente de desenvolvimento.
 
-O My-CT já utiliza Sora Editor \`0.23.6\` e \`language-textmate:0.23.6\`, hospedados por \`AndroidView\`, com gramáticas e tema TextMate. O Androide-PY usa Jetpack Compose, minSdk 24 e Java 17. A documentação upstream do Sora informa minSdk 21 ou superior e Java 17, de modo que os requisitos básicos são compatíveis; a integração real com o conjunto de dependências atual ainda não foi testada.
+O My-CT já utiliza Sora Editor `0.23.6` e `language-textmate:0.23.6`, hospedados por `AndroidView`, com gramáticas e tema TextMate. O Androide-PY usa Jetpack Compose, minSdk 24 e Java 17. A documentação upstream do Sora informa minSdk 21 ou superior e Java 17, de modo que os requisitos básicos são compatíveis; a integração real com o conjunto de dependências atual ainda não foi testada.
 
 O Sora é distribuído sob LGPL-2.1-or-later e seus componentes/gramáticas associados possuem avisos e licenças próprios.
 
@@ -17,9 +17,9 @@ O Sora é distribuído sob LGPL-2.1-or-later e seus componentes/gramáticas asso
 
 1. Sora Editor será o candidato prioritário para substituir o editor atual.
 2. A primeira prova usará as versões já conhecidas no My-CT:
-   - \`io.github.Rosemoe.sora-editor:editor:0.23.6\`;
-   - \`io.github.Rosemoe.sora-editor:language-textmate:0.23.6\`.
-3. A integração será encapsulada em um componente próprio, usando \`AndroidView\`; as telas não dependerão diretamente das APIs Sora.
+   - `io.github.Rosemoe.sora-editor:editor:0.23.6`;
+   - `io.github.Rosemoe.sora-editor:language-textmate:0.23.6`.
+3. A integração será encapsulada em um componente próprio, usando `AndroidView`; as telas não dependerão diretamente das APIs Sora.
 4. O estado persistível do documento permanece no modelo Kotlin do Androide-PY. O Sora será a View de edição, não a fonte de verdade da persistência/execução.
 5. A primeira integração inclui gramática Python TextMate e tema próprio. LSP, Tree-sitter, Oniguruma nativo, servidores Python e autocomplete semântico ficam fora do escopo inicial.
 6. Nenhuma dependência será adicionada ao build de produção antes da prova de integração.

@@ -117,20 +117,16 @@ Status e acesso rápido:
 - Prever estados vazios, carregamento, erro, indisponibilidade e alterações não salvas.
 - Validar a experiência em dispositivo Android real, considerando dimensões e gestos do dispositivo de referência.
 
-## 8. Pontos a detalhar na P-UI-UX.2
+## 8. Decisões detalhadas na P-UI-UX.2
 
-Os itens abaixo permanecem intencionalmente abertos:
-- Arquitetura de componentes e estado de navegação.
-- Modelo concreto de abertura/fechamento e redimensionamento das gavetas.
-- Arbitragem de gestos entre menu lateral, gaveta de parâmetros, console, editor e navegação do sistema Android.
-- Estratégia de preservação/recuperação de alterações não salvas.
-- Organização detalhada das ações e metadados na biblioteca.
-- Conteúdo e hierarquia detalhados da tela Configurações.
-- Escolha de tipografia, ícones, tokens de cor, superfícies, efeitos e animações.
-- Avaliação de componentes/editor existentes e possíveis alternativas.
+A arquitetura e a identidade visual foram detalhadas nos seguintes documentos:
 
-As decisões foram detalhadas na P-UI-UX.2 e estão registradas em [P-UI-UX.2-ARCHITECTURE.md](P-UI-UX.2-ARCHITECTURE.md), [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md) e [SORA_EDITOR_EVALUATION.md](SORA_EDITOR_EVALUATION.md). A avaliação do Sora está condicionada à prova de integração; não representa adoção validada.
+- [P-UI-UX.2-ARCHITECTURE.md](P-UI-UX.2-ARCHITECTURE.md) — shell, estado de navegação, gestos, gavetas, estrutura das três telas e contrato de salvamento/execução.
+- [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md) — identidade Industrial Futurista, paleta, tokens, tipografia, geometria e movimento.
+- [SORA_EDITOR_EVALUATION.md](SORA_EDITOR_EVALUATION.md) — viabilidade, dependências, licenciamento e critérios da prova de integração do editor.
 
+Permanecem para a implementação os ajustes que dependem de build, contraste real, interação e validação física. Eles não reabrem as decisões de arquitetura ou a direção visual sem evidência que justifique revisão.
+ 
 ## 9. Encerramento de P-UI-UX.1
 
 P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 2026-11-29. A estrutura de três telas, fluxos principais, navegação global, comportamento das gavetas, responsabilidades de configurações, requisitos transversais e pontos reservados à P-UI-UX.2 foram registrados e revisados. A P-UI-UX.2 — Arquitetura e Identidade Visual foi concluída documentalmente em 2026-11-29. Suas decisões não alteram os requisitos funcionais aqui consolidados e estão registradas no documento de arquitetura dedicado. A implementação permanece reservada à P-UI-UX.3.

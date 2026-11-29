@@ -20,21 +20,21 @@ Os valores abaixo formam a base aprovada do sistema visual. Foram derivados da p
 
 | Token | Valor | Aplicação |
 |---|---|---|
-| \`background\` | \`#070908\` | fundo principal |
-| \`surface\` | \`#131613\` | cartões e superfícies base |
-| \`surfaceElevated\` | \`#1C1E19\` | painéis e menus elevados |
-| \`surfaceRaised\` | \`#25261F\` | superfícies de maior elevação |
-| \`primary\` | \`#F0B83E\` | ação primária, foco e seleção |
-| \`secondary\` | \`#D6A44C\` | realces secundários |
-| \`bronze\` | \`#A97831\` | contornos e detalhes |
-| \`onPrimary\` | \`#201707\` | texto/ícone sobre dourado |
-| \`primaryContainer\` | \`#332714\` | seleção e realce contido |
-| \`textPrimary\` | \`#F1EDE4\` | texto principal |
-| \`textSecondary\` | \`#B9B2A5\` | texto auxiliar |
-| \`outline\` | \`#383327\` | divisores e contornos discretos |
-| \`success\` | \`#79C2A0\` | sucesso/estado conectado |
-| \`warning\` | \`#E4B35A\` | aviso/estado pendente |
-| \`error\` | \`#E38F83\` | erro e ação destrutiva |
+| `background` | `#070908` | fundo principal |
+| `surface` | `#131613` | cartões e superfícies base |
+| `surfaceElevated` | `#1C1E19` | painéis e menus elevados |
+| `surfaceRaised` | `#25261F` | superfícies de maior elevação |
+| `primary` | `#F0B83E` | ação primária, foco e seleção |
+| `secondary` | `#D6A44C` | realces secundários |
+| `bronze` | `#A97831` | contornos e detalhes |
+| `onPrimary` | `#201707` | texto/ícone sobre dourado |
+| `primaryContainer` | `#332714` | seleção e realce contido |
+| `textPrimary` | `#F1EDE4` | texto principal |
+| `textSecondary` | `#B9B2A5` | texto auxiliar |
+| `outline` | `#383327` | divisores e contornos discretos |
+| `success` | `#79C2A0` | sucesso/estado conectado |
+| `warning` | `#E4B35A` | aviso/estado pendente |
+| `error` | `#E38F83` | erro e ação destrutiva |
 
 A paleta não deve ser usada de forma literal e indiscriminada. Dourado é cor de ação/ênfase, não cor de todo texto. Verde moderado permanece disponível para estados de sucesso; verde neon deixa de ser a assinatura primária.
 

@@ -7,9 +7,9 @@
 
 ## 1. Resumo executivo
 
-**Conclusão:** a integração do Sora Editor é tecnicamente viável e é a opção prioritária para substituir o \`BasicTextField\` atual, condicionada a uma prova de integração no Androide-PY.
+**Conclusão:** a integração do Sora Editor é tecnicamente viável e é a opção prioritária para substituir o `BasicTextField` atual, condicionada a uma prova de integração no Androide-PY.
 
-O principal fundamento é a experiência concreta do My-CT: ele utiliza Sora Editor \`0.23.6\` com \`language-textmate:0.23.6\`, incorpora o \`CodeEditor\` por \`AndroidView\`, configura gramáticas TextMate e mantém o código-fonte e os avisos de terceiros documentados. Isso reduz a incerteza de integração e fornece um exemplo de ciclo de vida, tema e tratamento de teclado para análise.
+O principal fundamento é a experiência concreta do My-CT: ele utiliza Sora Editor `0.23.6` com `language-textmate:0.23.6`, incorpora o `CodeEditor` por `AndroidView`, configura gramáticas TextMate e mantém o código-fonte e os avisos de terceiros documentados. Isso reduz a incerteza de integração e fornece um exemplo de ciclo de vida, tema e tratamento de teclado para análise.
 
 A avaliação não equivale a build, teste ou validação no Androide-PY. Nenhuma dependência Sora foi adicionada nesta etapa.
 
@@ -17,7 +17,7 @@ A avaliação não equivale a build, teste ou validação no Androide-PY. Nenhum
 
 ### 2.1 Androide-PY
 
-Configuração lida na branch \`docs/p-ui-ux-planning\`:
+Configuração lida na branch `docs/p-ui-ux-planning`:
 
 | Item | Configuração atual |
 |---|---|
@@ -32,21 +32,21 @@ Configuração lida na branch \`docs/p-ui-ux-planning\`:
 | Compose BOM | 2026.06.01 |
 | ABI | arm64-v8a |
 
-O editor atual, \`PythonCodeEditor.kt\`, é um composable baseado em \`BasicTextField\`, com numeração de linhas, rolagem e transformação lexical simples. Ele não oferece o conjunto de recursos de edição que a nova experiência pretende oferecer.
+O editor atual, `PythonCodeEditor.kt`, é um composable baseado em `BasicTextField`, com numeração de linhas, rolagem e transformação lexical simples. Ele não oferece o conjunto de recursos de edição que a nova experiência pretende oferecer.
 
 ### 2.2 My-CT
 
 A implementação consultada usa:
 
-- \`io.github.Rosemoe.sora-editor:editor:0.23.6\`;
-- \`io.github.Rosemoe.sora-editor:language-textmate:0.23.6\`;
-- \`CodeEditor\` hospedado por \`AndroidView\`;
-- subclasse de \`CodeEditor\` para teclas/viewport;
+- `io.github.Rosemoe.sora-editor:editor:0.23.6`;
+- `io.github.Rosemoe.sora-editor:language-textmate:0.23.6`;
+- `CodeEditor` hospedado por `AndroidView`;
+- subclasse de `CodeEditor` para teclas/viewport;
 - registro de gramáticas e tema TextMate carregados dos assets;
 - nenhuma dependência Sora LSP ou Tree-sitter na configuração consultada;
 - nenhuma inclusão do módulo nativo Oniguruma na configuração consultada.
 
-O arquivo \`android/IDE-LICENSES.md\` do My-CT registra Sora LGPL-2.1-or-later, avisos dos componentes embutidos e a origem do código-fonte da versão \`0.23.6\`. Esse procedimento é uma referência útil, mas as obrigações devem ser cumpridas no próprio Androide-PY.
+O arquivo `android/IDE-LICENSES.md` do My-CT registra Sora LGPL-2.1-or-later, avisos dos componentes embutidos e a origem do código-fonte da versão `0.23.6`. Esse procedimento é uma referência útil, mas as obrigações devem ser cumpridas no próprio Androide-PY.
 
 ## 3. Compatibilidade: avaliação
 
@@ -58,7 +58,7 @@ A documentação oficial de início do Sora informa:
 - compatibilidade Java source/target 17;
 - distribuição em AAR, portanto o build deve processar dependências AAR.
 
-O Androide-PY atende aos requisitos básicos documentados: minSdk 24 e Java 17. O uso de Jetpack Compose não impede a integração: o componente de edição é uma View Android e pode ser hospedado por \`AndroidView\`.
+O Androide-PY atende aos requisitos básicos documentados: minSdk 24 e Java 17. O uso de Jetpack Compose não impede a integração: o componente de edição é uma View Android e pode ser hospedado por `AndroidView`.
 
 ### 3.2 O que ainda não está comprovado
 
@@ -79,10 +79,10 @@ Esses pontos precisam de prova, não podem ser deduzidos apenas da compatibilida
 
 Usar inicialmente as mesmas coordenadas e versões que já funcionam no My-CT:
 
-\`\`\`kotlin
+```kotlin
 implementation("io.github.Rosemoe.sora-editor:editor:0.23.6")
 implementation("io.github.Rosemoe.sora-editor:language-textmate:0.23.6")
-\`\`\`
+```
 
 Razões:
 - versão conhecida no projeto de referência;
@@ -90,20 +90,20 @@ Razões:
 - dependências e licenças já inventariadas no My-CT;
 - evita misturar a prova com uma migração de versão/namespace.
 
-O upstream informa que a partir de \`0.23.7\` houve migração do grupo Maven para \`io.github.rosemoe\` e renomeação do BOM para \`editor-bom\`. A documentação atual exemplifica a família \`0.24.x\`. Não misturar coordenadas antigas e novas. Uma atualização para versão estável posterior deve ser uma decisão separada, depois de uma prova reproduzível.
+O upstream informa que a partir de `0.23.7` houve migração do grupo Maven para `io.github.rosemoe` e renomeação do BOM para `editor-bom`. A documentação atual exemplifica a família `0.24.x`. Não misturar coordenadas antigas e novas. Uma atualização para versão estável posterior deve ser uma decisão separada, depois de uma prova reproduzível.
 
 Não adotar automaticamente a versão mais recente ou uma versão pre-release durante a primeira integração.
 
 ## 5. Escopo mínimo de dependências
 
 Para a primeira entrega, avaliar somente:
-- módulo \`editor\`;
-- módulo \`language-textmate\`;
+- módulo `editor`;
+- módulo `language-textmate`;
 - gramática Python TextMate;
 - tema TextMate próprio do Androide-PY.
 
 Não adicionar inicialmente:
-- \`editor-lsp\`;
+- `editor-lsp`;
 - Tree-sitter;
 - Oniguruma nativo;
 - servidores de linguagem Python;
@@ -116,8 +116,8 @@ O Sora fornece infraestrutura de edição, realce incremental, indentação, und
 
 ### 6.1 Encapsulamento
 
-Criar um componente Android/Compose dedicado (por exemplo, \`SoraPythonEditor\`) que:
-- hospede o \`CodeEditor\` via \`AndroidView\`;
+Criar um componente Android/Compose dedicado (por exemplo, `SoraPythonEditor`) que:
+- hospede o `CodeEditor` via `AndroidView`;
 - configure a linguagem Python e o tema;
 - exponha alterações do documento ao estado do editor;
 - aceite texto inicial e atualizações externas sem sobrescrever alterações locais indevidamente;
@@ -144,7 +144,7 @@ O editor deve manter foco e estado de IME durante abertura/recolhimento do conso
 
 ## 7. Licenciamento e distribuição
 
-Sora Editor declara licença LGPL-2.1-or-later. O My-CT também registra essa licença para Sora \`0.23.6\`; os componentes TM4E embutidos possuem avisos próprios (incluindo EPL-2.0/MIT), e as gramáticas TextMate têm licenças/proveniências individuais.
+Sora Editor declara licença LGPL-2.1-or-later. O My-CT também registra essa licença para Sora `0.23.6`; os componentes TM4E embutidos possuem avisos próprios (incluindo EPL-2.0/MIT), e as gramáticas TextMate têm licenças/proveniências individuais.
 
 Antes de distribuir APK com Sora:
 1. incluir textos de licença e avisos de copyright da versão exata;
@@ -207,5 +207,5 @@ A prova deve ser pequena, isolada e removível. Não redesenhar a tela inteira d
 - [Sora Editor — documentação oficial / Getting Started](https://project-sora.github.io/sora-editor-docs/guide/getting-started)
 - [Sora Editor — releases e migração de coordenadas a partir de 0.23.7](https://github.com/Rosemoe/sora-editor/releases)
 - [Sora Editor 0.23.6 — metadados do artefato e LGPL-2.1](https://central.sonatype.com/artifact/io.github.Rosemoe.sora-editor/editor)
-- My-CT \`android/IDE-LICENSES.md\`, \`IdeScreen.kt\`, \`IdeEditorView.kt\` e \`IdeLanguages.kt\`, branch \`main\`, consultados em 2026-11-29.
-- Androide-PY \`android/app/build.gradle.kts\` e \`PythonCodeEditor.kt\`, branch \`docs/p-ui-ux-planning\`, consultados em 2026-11-29.
+- My-CT `android/IDE-LICENSES.md`, `IdeScreen.kt`, `IdeEditorView.kt` e `IdeLanguages.kt`, branch `main`, consultados em 2026-11-29.
+- Androide-PY `android/app/build.gradle.kts` e `PythonCodeEditor.kt`, branch `docs/p-ui-ux-planning`, consultados em 2026-11-29.
