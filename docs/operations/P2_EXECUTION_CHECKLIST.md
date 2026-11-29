@@ -776,10 +776,10 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 - [x] B3-PF-01, B3-PF-02, B3-PF-03 e B3-PF-05 aprovados; B3-PF-04 formalmente diferido como dívida técnica futura, fora do gate atual.
 - [x] B3-PF-05 aprovado por execução física de `tap_point`; evidências/resultados registrados no relatório físico.
-- [ ] Testes automatizados/build já aprovados permanecem associados ao HEAD efetivamente validado; qualquer mudança de código posterior exige nova verificação aplicável.
-- [ ] Histórico do Teste 2/15 original FAIL preservado, com o reteste posterior PASS documentado separadamente.
-- [ ] Nenhum caso pendente é marcado como PASS por inferência.
-- [ ] Revisão final da matriz B3 e dos riscos/limitações concluída.
+- [x] Testes automatizados/build já aprovados permanecem associados ao HEAD de código efetivamente validado; os commits posteriores desta sessão alteraram somente documentação. Qualquer mudança de código posterior exige nova verificação aplicável.
+- [x] Histórico do Teste 2/15 original FAIL preservado, com o reteste posterior PASS documentado separadamente.
+- [x] Nenhum caso pendente é marcado como PASS por inferência; B3-PF-04 permanece explicitamente diferido.
+- [x] Revisão final da matriz B3 e dos riscos/limitações concluída.
 
 **Fechamento operacional da P2.2-B — 2026-11-28:** gate atendido após aprovação física de B3-PF-01, PF-02, PF-03 e PF-05 e conferência dos registros. B3-PF-05 foi executado com `tap_point` usando o mapa persistido `B3-PF-03-teste_fisico_tap_point-2` e os pontos `abrir_story` e `passar_story`; o usuário confirmou que os toques atingiram as coordenadas corretas e acionaram as ações esperadas no Instagram. B3-PF-04 permanece diferido, não aprovado, como dívida técnica futura fora do gate; a prova física de `ON DELETE CASCADE` no SQLite real continua pendente. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado foi marcado como aprovado. O fechamento é operacional/documental nesta branch e não autoriza merge em `main`.
 
