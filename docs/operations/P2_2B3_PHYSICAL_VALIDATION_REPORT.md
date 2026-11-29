@@ -308,7 +308,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 | B3-PF-01 | Captura/persistência de múltiplos pontos | Três pontos nomeados recuperados com coordenadas pixel e normalizadas | **PASS** — 2026-11-28 |
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
 | B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PARCIAL** — duplicidade de ponto PASS; colisão de mapa pendente |
-| B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | PENDENTE |
+| B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **BLOQUEADO** — método seguro sem ADB não identificado |
 | B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
 
 ### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
@@ -346,7 +346,17 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - O comportamento observado é compatível com a implementação de `CoordinateCaptureRegistry.addPoint()`, que aplica `trim()` e compara nomes com `equals(ignoreCase = true)`.
 - **Não foi reportada nesta sessão a tentativa de criar um segundo mapa com o nome exato de um mapa já existente.** Essa parte permanece pendente; portanto, B3-PF-03 não é declarado integralmente PASS.
 
-### 10.4 Regras e pré-condições
+### 10.4 Investigação de método — B3-PF-04 (2026-11-28)
+
+**Resultado da preparação:** **BLOQUEADO**, sem execução destrutiva.
+
+- A implementação de `AppDatabase` confirma Room com banco `androide_py.db`, criado com `context.applicationContext`, portanto armazenado no espaço privado do aplicativo. O banco contém as entidades de mapa e pontos; a relação com exclusão em cascata está declarada na implementação/documentação.
+- O contrato público Python documenta somente operações de alto nível (`list_coordinate_maps`, `get_coordinate_map` e `delete_coordinate_map`); não oferece consulta SQL, exportação do arquivo do banco nem leitura direta das tabelas.
+- A inspeção realizada não identificou um mecanismo já disponível e documentado para extrair/inspecionar o SQLite físico sem ADB. A ausência de um mapa na API não comprova a remoção das linhas filhas.
+- Não foi criado mapa de teste, não foi executada exclusão e nenhum dado foi alterado nesta etapa.
+- **Decisão necessária:** escolher se autoriza uma solução temporária e controlada de inspeção no próprio app (o que exigiria alteração de código, novo APK e avaliação do risco de instalação/migração Room), ou se prefere manter PF-04 bloqueado/adiar a prova física. Nenhuma alteração será feita sem autorização explícita.
+
+### 10.5 Regras e pré-condições
 
 - Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
 - Não usar ADB. Para B3-PF-04, definir previamente um método seguro sem ADB para comprovar a remoção das linhas filhas no SQLite real. Se isso exigir instrumentação ou mudança de código não existente, interromper e solicitar decisão antes de implementá-la.
@@ -354,7 +364,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
 - Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
 
-### 10.5 Critério de fechamento
+### 10.6 Critério de fechamento
 
 B3-PF-01 a B3-PF-05 devem ser executados e aprovados individualmente, com evidências registradas. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado. A P2.2-B permanece **ABERTA** até a aprovação dos cinco testes, a conferência da matriz completa e o registro final de encerramento por Sam.
 
