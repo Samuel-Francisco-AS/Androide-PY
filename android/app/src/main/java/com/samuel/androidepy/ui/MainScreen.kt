@@ -7,6 +7,13 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -417,27 +423,40 @@ private fun ScriptEditorScreen(
     onError: (String) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    var baseline by remember(script.id) { mutableStateOf(script) }
     var name by remember(script.id) { mutableStateOf(script.name) }
     var description by remember(script.id) { mutableStateOf(script.description) }
-    var tagsText by remember(script.id) {
-        mutableStateOf(parseStringArray(script.tagsJson).joinToString(", "))
-    }
+    var tagsText by remember(script.id) { mutableStateOf(parseStringArray(script.tagsJson).joinToString(", ")) }
     var parametersJson by remember(script.id) { mutableStateOf(script.parametersJson) }
-    var dependenciesText by remember(script.id) {
-        mutableStateOf(parseStringArray(script.dependenciesJson).joinToString("\n"))
-    }
-    var parameterValuesJson by remember(script.id) { mutableStateOf("{}") }
+    var dependenciesText by remember(script.id) { mutableStateOf(parseStringArray(script.dependenciesJson).joinToString("\n")) }
     var sourceCode by remember(script.id) { mutableStateOf(script.sourceCode) }
+    var parameterInputs by remember(script.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var executionStatus by remember { mutableStateOf("Pronto") }
     var activeExecutionId by remember { mutableStateOf<String?>(null) }
     var consoleStdout by remember { mutableStateOf("") }
     var consoleStderr by remember { mutableStateOf("") }
     var consoleError by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var showMoreMenu by remember { mutableStateOf(false) }
+    var showParameters by remember { mutableStateOf(false) }
+    var showMetadata by remember { mutableStateOf(false) }
+    var showVersions by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    var showConsole by remember { mutableStateOf(false) }
+    var showExitConfirmation by remember { mutableStateOf(false) }
+    var showRunConfirmation by remember { mutableStateOf(false) }
+
     val history by executionRepository.observeForScript(script.id).collectAsState(initial = emptyList())
     val versions by repository.observeVersions(script.id).collectAsState(initial = emptyList())
+    val dirty = name != baseline.name ||
+        description != baseline.description ||
+        tagsText != parseStringArray(baseline.tagsJson).joinToString(", ") ||
+        parametersJson != baseline.parametersJson ||
+        dependenciesText != parseStringArray(baseline.dependenciesJson).joinToString("\n") ||
+        sourceCode != baseline.sourceCode
 
     LaunchedEffect(script) {
+        baseline = script
         name = script.name
         description = script.description
         tagsText = parseStringArray(script.tagsJson).joinToString(", ")
@@ -467,185 +486,349 @@ private fun ScriptEditorScreen(
     ).toString()
 
     suspend fun saveCurrent(): ScriptEntity {
-        val currentName = name
-        val currentSource = sourceCode
-        val currentDescription = description
-        val currentTags = tagsAsJson()
-        val currentParameters = parametersJson
-        val currentDependencies = dependenciesAsJson()
-        return withContext(Dispatchers.IO) {
+        val saved = withContext(Dispatchers.IO) {
             repository.save(
                 scriptId = script.id,
-                name = currentName,
-                sourceCode = currentSource,
-                description = currentDescription,
-                tagsJson = currentTags,
-                parametersJson = currentParameters,
-                dependenciesJson = currentDependencies
+                name = name,
+                sourceCode = sourceCode,
+                description = description,
+                tagsJson = tagsAsJson(),
+                parametersJson = parametersJson,
+                dependenciesJson = dependenciesAsJson()
             )
         }
+        baseline = saved
+        onFeedback("Alterações salvas. Versão ${repository.getVersions(saved.id).firstOrNull()?.versionNumber ?: "—"}.")
+        return saved
+    }
+
+    suspend fun executeSaved(saved: ScriptEntity) {
+        val resolvedParameters = ScriptParameterResolver.resolve(saved.parametersJson, buildParameterValues(saved.parametersJson, parameterInputs))
+        val latestVersion = withContext(Dispatchers.IO) {
+            repository.getVersions(saved.id).firstOrNull()?.versionNumber
+        }
+        val request = ScriptExecutionRequest(
+            sourceCode = saved.sourceCode,
+            scriptId = saved.id,
+            parametersJson = resolvedParameters
+        )
+        withContext(Dispatchers.IO) {
+            executionRepository.recordQueued(
+                saved, request.executionId, latestVersion,
+                resolvedParameters, request.queuedAtEpochMs
+            )
+        }
+        activeExecutionId = request.executionId
+        executionStatus = "QUEUED"
+        consoleStdout = ""
+        consoleStderr = ""
+        consoleError = ""
+        showConsole = true
+        executor.submit(request)
+        onFeedback("Execução enviada para a fila.")
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TextButton(onClick = {
-                scope.launch {
-                    try {
-                        saveCurrent()
-                        onBack()
-                    } catch (error: Exception) {
-                        onError(error.message ?: "Não foi possível salvar antes de sair.")
+                if (dirty) showExitConfirmation = true else onBack()
+            }) { Text("‹") }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name.ifBlank { "Script sem título" }, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(if (dirty) "Alterações não salvas" else "Todas as alterações salvas",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (dirty) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    scope.launch {
+                        busy = true
+                        try { saveCurrent() }
+                        catch (error: Exception) { onError(error.message ?: "Falha ao salvar.") }
+                        finally { busy = false }
                     }
                 }
-            }) { Text("‹ Biblioteca") }
-            Spacer(modifier = Modifier.weight(1f))
-            TextButton(onClick = { onExport(script.copy(name = name, sourceCode = sourceCode)) }) {
-                Text("Exportar .py")
+            ) { Text("Salvar") }
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    if (dirty) showRunConfirmation = true
+                    else scope.launch {
+                        busy = true
+                        try { executeSaved(baseline) }
+                        catch (error: Exception) { onError(error.message ?: "Não foi possível executar.") }
+                        finally { busy = false }
+                    }
+                }
+            ) { Text("Executar", color = MaterialTheme.colorScheme.primary) }
+            Box {
+                TextButton(onClick = { showMoreMenu = true }) { Text("⋮") }
+                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                    DropdownMenuItem(text = { Text("Parâmetros") }, onClick = { showMoreMenu = false; showParameters = true })
+                    DropdownMenuItem(text = { Text("Configurações do script") }, onClick = { showMoreMenu = false; showMetadata = true })
+                    DropdownMenuItem(text = { Text("Histórico de versões") }, onClick = { showMoreMenu = false; showVersions = true })
+                    DropdownMenuItem(text = { Text("Histórico de execuções") }, onClick = { showMoreMenu = false; showHistory = true })
+                    DropdownMenuItem(text = { Text("Exportar .py") }, onClick = {
+                        showMoreMenu = false
+                        onExport(script.copy(name = name, sourceCode = sourceCode))
+                    })
+                }
             }
         }
-        Text("Editor Python", style = MaterialTheme.typography.headlineSmall)
-        OutlinedTextField(
-            value = name, onValueChange = { name = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Nome") }, singleLine = true
-        )
-        OutlinedTextField(
-            value = description, onValueChange = { description = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Descrição") }, minLines = 2
-        )
-        OutlinedTextField(
-            value = tagsText, onValueChange = { tagsText = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Tags (separadas por vírgula)") },
-            singleLine = true
-        )
-        Text("Parâmetros — JSON", style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(
-            value = parametersJson, onValueChange = { parametersJson = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Definições de parâmetros") },
-            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-            minLines = 3
-        )
-        Text("Use uma lista de objetos: [{\"name\":\"cidade\",\"type\":\"string\",\"required\":true}]",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Dependências — uma declaração por linha", style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(
-            value = dependenciesText, onValueChange = { dependenciesText = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Ex.: requests>=2.31") },
-            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-            minLines = 2
-        )
-        Text(
-            "As declarações são verificadas localmente. Pacotes adicionais precisam ser compatíveis com Chaquopy/Python 3.13 e incluídos no build; não há instalação PyPI automática no aparelho.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text("Código", style = MaterialTheme.typography.titleMedium)
+
         PythonCodeEditor(
             sourceCode = sourceCode,
-            onSourceCodeChange = { sourceCode = it }
+            onSourceCodeChange = { sourceCode = it },
+            modifier = Modifier.weight(1f).fillMaxWidth()
         )
-        Text("Valores para esta execução — JSON", style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(
-            value = parameterValuesJson, onValueChange = { parameterValuesJson = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Ex.: {\"cidade\":\"Recife\"}") },
-            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-            minLines = 2
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = {
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = { showParameters = true }) { Text("Parâmetros  ›") }
+            TextButton(onClick = { showConsole = true }) {
+                Text("Console  ·  $executionStatus")
+            }
+        }
+        if (feedback.isNotBlank()) Text(feedback, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+        if (errorMessage.isNotBlank()) Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+
+    if (showExitConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showExitConfirmation = false },
+            title = { Text("Alterações não salvas") },
+            text = { Text("Deseja salvar as alterações antes de sair do editor?") },
+            confirmButton = {
+                TextButton(onClick = {
                     scope.launch {
                         busy = true
                         try {
                             saveCurrent()
-                            onFeedback("Script salvo. Uma versão é criada quando o código ou os metadados mudam.")
+                            showExitConfirmation = false
+                            onBack()
                         } catch (error: Exception) {
-                            onError(error.message ?: "Falha ao salvar.")
+                            onError(error.message ?: "Não foi possível salvar.")
                         } finally { busy = false }
                     }
-                },
-                modifier = Modifier.weight(1f),
-                enabled = !busy
-            ) { Text("Salvar") }
-            Button(
-                onClick = {
+                }) { Text("Salvar e sair") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { showExitConfirmation = false; onBack() }) { Text("Descartar") }
+                    TextButton(onClick = { showExitConfirmation = false }) { Text("Cancelar") }
+                }
+            }
+        )
+    }
+
+    if (showRunConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showRunConfirmation = false },
+            title = { Text("Salvar e executar?") },
+            text = { Text("O script será salvo como uma nova versão antes de iniciar a execução. O rascunho não será executado sem persistência.") },
+            confirmButton = {
+                TextButton(onClick = {
                     scope.launch {
                         busy = true
                         try {
                             val saved = saveCurrent()
-                            val resolvedParameters = ScriptParameterResolver.resolve(
-                                saved.parametersJson, parameterValuesJson
-                            )
-                            val latestVersion = withContext(Dispatchers.IO) {
-                                repository.getVersions(saved.id).firstOrNull()?.versionNumber
-                            }
-                            val request = ScriptExecutionRequest(
-                                sourceCode = saved.sourceCode,
-                                scriptId = saved.id,
-                                parametersJson = resolvedParameters
-                            )
-                            withContext(Dispatchers.IO) {
-                                executionRepository.recordQueued(
-                                    saved, request.executionId, latestVersion,
-                                    resolvedParameters, request.queuedAtEpochMs
-                                )
-                            }
-                            activeExecutionId = request.executionId
-                            executionStatus = "QUEUED"
-                            consoleStdout = ""
-                            consoleStderr = ""
-                            consoleError = ""
-                            executor.submit(request)
-                            onFeedback("Execução enviada para a fila.")
+                            showRunConfirmation = false
+                            executeSaved(saved)
                         } catch (error: Exception) {
-                            onError(error.message ?: "Não foi possível executar o script.")
+                            onError(error.message ?: "Não foi possível salvar e executar.")
                         } finally { busy = false }
                     }
-                },
-                modifier = Modifier.weight(1f),
-                enabled = !busy
-            ) { Text("Executar") }
-        }
-        Text("Histórico de versões", style = MaterialTheme.typography.titleMedium)
-        if (versions.isEmpty()) {
-            Text("Ainda não há versões salvas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            versions.take(10).forEach { version ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Versão ${version.versionNumber}", style = MaterialTheme.typography.labelLarge)
-                            Text("Salva em: ${version.createdAtEpochMs}", style = MaterialTheme.typography.bodySmall)
-                            Text(version.sourceCode.lineSequence().take(2).joinToString(" ").take(100),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        TextButton(onClick = {
-                            scope.launch {
-                                try {
-                                    withContext(Dispatchers.IO) {
-                                        repository.restoreVersion(script.id, version.versionNumber)
-                                    }
-                                    onFeedback("Versão ${version.versionNumber} restaurada como uma nova versão.")
-                                } catch (error: Exception) {
-                                    onError(error.message ?: "Não foi possível restaurar a versão.")
+                }) { Text("Salvar e executar") }
+            },
+            dismissButton = { TextButton(onClick = { showRunConfirmation = false }) { Text("Cancelar") } }
+        )
+    }
+
+    if (showMetadata) {
+        AlertDialog(
+            onDismissRequest = { showMetadata = false },
+            title = { Text("Configurações do script") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, singleLine = true)
+                    OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Descrição") }, minLines = 2)
+                    OutlinedTextField(value = tagsText, onValueChange = { tagsText = it }, label = { Text("Tags separadas por vírgula") })
+                    OutlinedTextField(
+                        value = parametersJson, onValueChange = { parametersJson = it },
+                        label = { Text("Definições de parâmetros (JSON)") },
+                        textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        minLines = 3
+                    )
+                    OutlinedTextField(
+                        value = dependenciesText, onValueChange = { dependenciesText = it },
+                        label = { Text("Dependências — uma por linha") },
+                        textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        minLines = 2
+                    )
+                    Text(
+                        "Dependências adicionais precisam ser compatíveis com Chaquopy/Python 3.13 e incluídas no build. Não há instalação PyPI automática no aparelho.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMetadata = false }) { Text("Concluir") } },
+            dismissButton = { TextButton(onClick = { showMetadata = false }) { Text("Fechar") } }
+        )
+    }
+
+    if (showParameters) {
+        Dialog(onDismissRequest = { showParameters = false }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("Parâmetros da execução", style = MaterialTheme.typography.titleLarge)
+                    val definitions = remember(parametersJson) {
+                        runCatching {
+                            val array = JSONArray(parametersJson)
+                            (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+                        }.getOrDefault(emptyList())
+                    }
+                    if (definitions.isEmpty()) {
+                        Text("Este script não declara parâmetros.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        definitions.forEach { definition ->
+                            val parameterName = definition.optString("name", "")
+                            val type = definition.optString("type", "string").lowercase()
+                            val defaultValue = definition.opt("default")?.toString().orEmpty()
+                            val currentValue = parameterInputs[parameterName] ?: defaultValue
+                            Text(parameterName, style = MaterialTheme.typography.labelLarge)
+                            if (type == "boolean") {
+                                val checked = (parameterInputs[parameterName] ?: defaultValue).toBooleanStrictOrNull() ?: false
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Switch(checked = checked, onCheckedChange = {
+                                        parameterInputs = parameterInputs + (parameterName to it.toString())
+                                    })
+                                    Text(if (checked) "Verdadeiro" else "Falso")
                                 }
+                            } else {
+                                OutlinedTextField(
+                                    value = parameterInputs[parameterName] ?: defaultValue,
+                                    onValueChange = { parameterInputs = parameterInputs + (parameterName to it) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text(if (definition.optBoolean("required", false)) "$type · obrigatório" else type) },
+                                    singleLine = type != "json"
+                                )
                             }
-                        }) { Text("Restaurar") }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = { showParameters = false }) { Text("Fechar") }
                     }
                 }
             }
         }
-        Text("Console — $executionStatus", style = MaterialTheme.typography.titleMedium)
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("stdout", style = MaterialTheme.typography.labelLarge)
+    }
+
+    if (showVersions) {
+        AlertDialog(
+            onDismissRequest = { showVersions = false },
+            title = { Text("Histórico de versões") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (versions.isEmpty()) Text("Ainda não há versões salvas.")
+                    versions.forEach { version ->
+                        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                                Text("Versão ${version.versionNumber}", style = MaterialTheme.typography.titleSmall)
+                                Text("Salva em ${version.createdAtEpochMs}", style = MaterialTheme.typography.bodySmall)
+                                Text(version.sourceCode.lineSequence().take(2).joinToString(" ").take(120),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        try {
+                                            val restored = withContext(Dispatchers.IO) {
+                                                repository.restoreVersion(script.id, version.versionNumber)
+                                            }
+                                            baseline = restored
+                                            name = restored.name
+                                            description = restored.description
+                                            tagsText = parseStringArray(restored.tagsJson).joinToString(", ")
+                                            parametersJson = restored.parametersJson
+                                            dependenciesText = parseStringArray(restored.dependenciesJson).joinToString("\n")
+                                            sourceCode = restored.sourceCode
+                                            showVersions = false
+                                            onFeedback("Versão ${version.versionNumber} restaurada como nova versão.")
+                                        } catch (error: Exception) {
+                                            onError(error.message ?: "Não foi possível restaurar a versão.")
+                                        }
+                                    }
+                                }) { Text("Restaurar") }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showVersions = false }) { Text("Fechar") } }
+        )
+    }
+
+    if (showHistory) {
+        AlertDialog(
+            onDismissRequest = { showHistory = false },
+            title = { Text("Histórico de execuções") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (history.isEmpty()) Text("Ainda não há execuções registradas.")
+                    history.forEach { execution ->
+                        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("${execution.status} · versão ${execution.scriptVersionNumber ?: "—"}",
+                                    style = MaterialTheme.typography.titleSmall)
+                                Text("Início: ${execution.startedAtEpochMs ?: execution.queuedAtEpochMs}",
+                                    style = MaterialTheme.typography.bodySmall)
+                                if (execution.stdout.isNotBlank()) Text(execution.stdout.take(500),
+                                    fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                                if (execution.stderr.isNotBlank()) Text(execution.stderr.take(500),
+                                    color = MaterialTheme.colorScheme.error, fontFamily = FontFamily.Monospace,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showHistory = false }) { Text("Fechar") } }
+        )
+    }
+
+    if (showConsole) {
+        ModalBottomSheet(
+            onDismissRequest = { showConsole = false },
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Console · $executionStatus", style = MaterialTheme.typography.titleMedium)
+                Text("stdout", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(consoleStdout.ifBlank { "(sem saída)" }, fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodySmall)
                 Text("stderr", style = MaterialTheme.typography.labelLarge)
@@ -658,38 +841,28 @@ private fun ScriptEditorScreen(
                 }
             }
         }
-        Text("Histórico de execuções", style = MaterialTheme.typography.titleMedium)
-        if (history.isEmpty()) {
-            Text("Ainda não há execuções registradas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            history.take(20).forEach { execution ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("${execution.status} • versão ${execution.scriptVersionNumber ?: "—"}",
-                            style = MaterialTheme.typography.labelLarge)
-                        Text("ID: ${execution.executionId}", style = MaterialTheme.typography.labelSmall)
-                        Text("Início: ${execution.startedAtEpochMs ?: execution.queuedAtEpochMs}",
-                            style = MaterialTheme.typography.bodySmall)
-                        if (execution.stdout.isNotBlank()) {
-                            Text(execution.stdout.take(500), fontFamily = FontFamily.Monospace,
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (execution.stderr.isNotBlank()) {
-                            Text(execution.stderr.take(500), color = MaterialTheme.colorScheme.error,
-                                fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (execution.errorJson != null) {
-                            Text(execution.errorJson.take(500), color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-        if (feedback.isNotBlank()) Text(feedback, color = MaterialTheme.colorScheme.primary)
-        if (errorMessage.isNotBlank()) Text(errorMessage, color = MaterialTheme.colorScheme.error)
-        Spacer(modifier = Modifier.height(12.dp))
     }
+}
+
+private fun buildParameterValues(definitionsJson: String, inputs: Map<String, String>): String {
+    val definitions = JSONArray(definitionsJson)
+    val values = org.json.JSONObject()
+    for (index in 0 until definitions.length()) {
+        val definition = definitions.optJSONObject(index) ?: continue
+        val name = definition.optString("name", "")
+        if (!inputs.containsKey(name)) continue
+        val raw = inputs[name].orEmpty()
+        val type = definition.optString("type", "string").lowercase()
+        val value: Any = when (type) {
+            "integer" -> raw.toLongOrNull() ?: throw IllegalArgumentException("O parâmetro '$name' precisa ser um inteiro.")
+            "number" -> raw.toDoubleOrNull() ?: throw IllegalArgumentException("O parâmetro '$name' precisa ser numérico.")
+            "boolean" -> raw.toBooleanStrictOrNull() ?: throw IllegalArgumentException("O parâmetro '$name' precisa ser verdadeiro ou falso.")
+            "json" -> org.json.JSONTokener(raw).nextValue()
+            else -> raw
+        }
+        values.put(name, value)
+    }
+    return values.toString()
 }
 
 private fun parseStringArray(json: String): List<String> = try {
