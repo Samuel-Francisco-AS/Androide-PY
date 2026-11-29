@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral (conferência formal em 2026-11-28):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main. Relatório físico: [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
+**Estado geral (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A: implementação, testes automatizados e build aprovados; validação física de `type_text()` autorizada para a próxima bateria, ainda sem resultado. P2.2-B (B1/B2/B3) fechada operacionalmente; a comprovação de `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C: implementação, testes automatizados e build aprovados; validação física de `delete_coordinate_map()` autorizada para a próxima bateria, ainda sem resultado. Divergências de pacote/orientação/contexto e reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`. Relatório físico: [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -283,7 +283,7 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - [x] Implementar `get_status`, `tap`, `swipe`, `scroll` e `type_text` na Bridge e na fachada Python, mantendo o worker serial existente. Não foi criado worker adicional.
 - [x] Serializar gestos até callback terminal/teardown; não bloquear main thread nem criar executor Python adicional. O coordenador despacha no handler principal e aguarda somente no worker Python.
 - [x] Restringir `type_text()` a campos comuns, focados e que aceitem `ACTION_SET_TEXT`; bloquear campos sensíveis e ambíguos, sem registrar o texto em logs. Consentimento excepcional para escrita sensível fica para fase futura.
-- [x] Executar cobertura automatizada para argumentos, coordenadas, timeout/fila, estados do serviço, callbacks, gestos e política de texto; testes JVM/Python host e build foram reportados como aprovados. A validação física de `type_text()` permanece adiada e não é considerada PASS.
+- [x] Executar cobertura automatizada para argumentos, coordenadas, timeout/fila, estados do serviço, callbacks, gestos e política de texto; testes JVM/Python host e build foram reportados como aprovados. A validação física de `type_text()` permanece pendente até a bateria autorizada em 2026-11-29; não marcar PASS antes do resultado observado.
 - [x] Anunciar no catálogo somente operações implementadas e cobertas pelos testes correspondentes; o catálogo atual contém dez capacidades `screen.*` (conferido em `mobile/capabilities.py`).
 
 #### Registro de implementação P2.2-A — 2026-11-26
@@ -322,7 +322,9 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - [x] Implementar `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point` na API Python/Bridge/Room. A existência das operações e o fluxo de reutilização estão no código da branch; a validação física de exclusão ainda não foi registrada.
 - [x] Implementar reprojeção das coordenadas normalizadas para o display atual e validação de pacote/orientação/contexto, com erro estável para divergências. Revisão estática do código concluída; a rejeição física de contextos divergentes permanece sem evidência.
 - [x] Executar testes JVM e host Python, além do build debug. Em 2026-11-28, Sam reportou `:app:testDebugUnitTest` com `BUILD SUCCESSFUL`; suíte Python host B3: 28/28 PASS; `:app:assembleDebug`: `BUILD SUCCESSFUL`. A contagem total de testes JVM não foi preservada no registro desta execução e não é inferida.
-- [ ] Completar validação física no Moto G06 para exclusão de mapa e divergências de contexto/reprojeção. Já há evidência física de captura, persistência, listagem/consulta, nomes duplicados e execução de `tap_point`; ver relatório B3. A comprovação SQLite de FK/cascata é dívida técnica separada e diferida.
+- [ ] Validar fisicamente no Moto G06 a exclusão funcional de mapa por `delete_coordinate_map()` e confirmar que o mapa deixa de ser listado/recuperável pela API. Esta é a pendência ativa da P2.2-C para a próxima bateria.
+- [ ] **DÍVIDA TÉCNICA DEFERIDA:** testar divergências de pacote/orientação/contexto e comportamento de reprojeção. Não executar nesta bateria e não marcar como PASS.
+- [ ] **DÍVIDA TÉCNICA DEFERIDA:** comprovar `ON DELETE CASCADE` diretamente no SQLite real (B3-PF-04). É distinta do teste funcional da API `delete_coordinate_map()` e não integra a bateria atual.
 - [x] Atualizar relatório, checklist, arquitetura e roadmap com evidências e limitações, sem propor integração em `main`.
 
 **Estado P2.2-C:** implementação e verificação automatizada/build concluídas; validação física parcial. **Etapa permanece aberta** até os testes físicos pendentes acima serem executados ou explicitamente adiados por decisão de Sam. Isso não reabre o gate operacional da P2.2-B.
@@ -785,3 +787,12 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 **Fechamento operacional da P2.2-B — 2026-11-28:** gate atendido após aprovação física de B3-PF-01, PF-02, PF-03 e PF-05 e conferência dos registros. B3-PF-05 foi executado com `tap_point` usando o mapa persistido `B3-PF-03-teste_fisico_tap_point-2` e os pontos `abrir_story` e `passar_story`; o usuário confirmou que os toques atingiram as coordenadas corretas e acionaram as ações esperadas no Instagram. B3-PF-04 permanece diferido, não aprovado, como dívida técnica futura fora do gate; a prova física de `ON DELETE CASCADE` no SQLite real continua pendente. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado foi marcado como aprovado. O fechamento é operacional/documental nesta branch e não autoriza merge em `main`.
 
+
+
+### Atualização de escopo da validação física — 2026-11-29
+
+Sam autorizou retomar somente dois testes físicos pendentes:
+- **P2.2-A — `type_text()`:** testar no Instagram, após dois `tap_point()` em pontos diferentes, com texto de teste fornecido no argumento pelo usuário. A operação substitui o conteúdo do campo focado; não é teste de anexar texto.
+- **P2.2-C — `delete_coordinate_map()`:** excluir um mapa de teste pela API e confirmar que ele não aparece mais em `list_coordinate_maps()` e que `get_coordinate_map()` retorna `MAP_NOT_FOUND`.
+
+Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A P2.2-C permanece aberta até o teste funcional de exclusão; a P2.2-A mantém `type_text()` pendente até sua execução. Nenhum merge em `main` foi autorizado.
