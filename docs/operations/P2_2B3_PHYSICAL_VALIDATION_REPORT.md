@@ -386,3 +386,15 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 
 O gate operacional da P2.2-B foi atendido em 2026-11-28: B3-PF-01, PF-02, PF-03 e PF-05 estão aprovados, com resultados registrados neste relatório. **P2.2-B: FECHADA operacionalmente nesta branch.** B3-PF-04 foi formalmente diferido por decisão de Sam e permanece não aprovado como dívida técnica futura, fora do gate; a prova física de `ON DELETE CASCADE` no SQLite real continua pendente. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado foi marcado como aprovado. Este fechamento não realiza nem autoriza merge em `main`.
 
+
+---
+
+## 11. Reconciliação formal do estado — 2026-11-28
+
+- P2.2-B/B3: fechamento operacional confirmado. B3-PF-01, PF-02, PF-03 e PF-05: PASS; PF-04: DIFERIDO, não aprovado, como dívida técnica de comprovação de `ON DELETE CASCADE` no SQLite real.
+- P2.2-C: as operações `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`, reprojeção e validação de contexto estão presentes no código; testes automatizados e build debug foram reportados como aprovados. A evidência física confirma captura/persistência/listagem/consulta, nomes duplicados e `tap_point`.
+- Permanecem sem evidência física registrada: exclusão de mapa pela API e comportamento diante de pacote/orientação/contexto de display divergentes. Por isso, a P2.2-C não é declarada concluída.
+- A pendência B3-PF-04 (verificação SQLite real) é distinta da validação funcional da API `delete_coordinate_map()`; uma não substitui a outra.
+- P2.2-A mantém a limitação física de `type_text()` adiada. Nenhum destes registros autoriza merge em `main`.
+
+As seções anteriores que descrevem a B3 bloqueada antes do reteste são histórico cronológico, não o estado atual.
