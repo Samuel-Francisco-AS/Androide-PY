@@ -1,7 +1,7 @@
 # Roadmap de Desenvolvimento
 
 **Projeto:** Androide PY  
-**Status:** P0/P1 integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada e verificada por testes/build; validação física de `delete_coordinate_map()` autorizada e pendente. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Status:** P0/P1 integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada e verificada por testes/build; validação física funcional de `delete_coordinate_map()` aprovada no cenário documentado. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 **Estratégia:** entregas incrementais, testes automatizados e validação física.
 
 ## Diretrizes
@@ -75,7 +75,7 @@ Entregas:
 
 **Objetivo:** permitir automações geométricas e semânticas por meio de um AccessibilityService nativo, habilitado explicitamente pelo usuário, mantendo Python como API pública e Kotlin como integração Android.
 
-**Estado atual:** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; `type_text()` aguarda validação física autorizada. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada, testada automaticamente e compilada; `delete_coordinate_map()` aguarda validação física autorizada. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Estado atual:** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; `type_text()` aguarda validação física autorizada. P2.2-B (B1/B2/B3) fechada operacionalmente; prova de `ON DELETE CASCADE` no SQLite real deferida como dívida técnica. P2.2-C implementada, testada automaticamente e compilada; `delete_coordinate_map()` recebeu PASS físico no cenário documentado. Divergências de contexto/reprojeção deferidas como dívida técnica. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 
 ### P2.0 — Preparação, baseline e contratos
 - Confirmar código/branch, SDKs e dispositivo real.
@@ -227,5 +227,5 @@ Um marco só será considerado concluído quando:
 ### Atualização de validação física — 2026-11-29
 
 - **P2.2-A:** `type_text()` recebeu PASS físico no Moto G06 / Android 15 (API 35), com campo comum de busca do Google Chrome. O ponto persistido foi acionado por `tap_point()` e o texto de teste foi inserido. O PASS é limitado ao cenário observado.
-- **P2.2-C:** validação funcional de `delete_coordinate_map()` permanece autorizada e pendente de execução física.
+- **P2.2-C:** `delete_coordinate_map()` recebeu PASS físico: exclusão confirmada no registro/listagem e cenário com nome inexistente interrompido corretamente. O resultado é limitado ao comportamento funcional observado.
 - **Dívidas técnicas deferidas:** comprovação direta de `ON DELETE CASCADE` no SQLite real e validação de divergências de contexto/reprojeção permanecem não aprovadas e fora da bateria atual.
