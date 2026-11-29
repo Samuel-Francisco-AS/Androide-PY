@@ -5,7 +5,7 @@
 **Base:** `main`  
 **Marco:** P2 — Automação de interfaces Android  
 **Data do registro:** 2026-11-26  
-**Estado (conferência formal em 2026-11-28):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
+**Estado (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C implementada, testada automaticamente e compilada; validação física de `delete_coordinate_map()` autorizada e pendente. Divergências de contexto/reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 
 ## 1. Objetivo
 
@@ -886,3 +886,17 @@ Os resultados comprovam testes automatizados e build no Fedora, mas não instala
 Dívidas preservadas: (1) B3-PF-04 — prova de cascata no SQLite real, diferida e não aprovada; (2) validação física de `delete_coordinate_map()` e de divergências de contexto/reprojeção na P2.2-C; (3) validação física de `type_text()` na P2.2-A. O fechamento de P2.2-B não autoriza merge em `main` nem declara toda a P2 concluída.
 
 Esta seção prevalece sobre registros anteriores deste relatório que descrevem B3 como bloqueada antes do reteste e da bateria física complementar; tais registros são mantidos como histórico cronológico.
+
+
+## Atualização de escopo da validação física — 2026-11-29
+
+Por decisão de Sam, a próxima bateria física fica restrita a dois casos ainda não aprovados:
+
+1. **P2.2-A — `type_text()`:** no Instagram, abrir o aplicativo, executar dois `tap_point()` em pontos distintos previamente calibrados e, em seguida, executar `type_text()` com texto de teste. A operação substitui o conteúdo do campo focado; o teste deve usar campo comum, editável, habilitado e compatível com `ACTION_SET_TEXT`. Resultado ainda pendente.
+2. **P2.2-C — `delete_coordinate_map()`:** excluir um mapa de teste pela API e verificar a ausência em `list_coordinate_maps()` e o erro `MAP_NOT_FOUND` em `get_coordinate_map()`. Resultado ainda pendente.
+
+**Dívidas técnicas deferidas fora desta bateria:**
+- B3-PF-04: comprovação de `ON DELETE CASCADE` inspecionando diretamente o SQLite real. Não equivale ao teste funcional da API de exclusão.
+- Validação física de divergências de pacote, orientação e contexto de display, e de reprojeção de coordenadas.
+
+Esses itens continuam não aprovados e não são bloqueadores da bateria autorizada agora. P2.2-A só poderá registrar `type_text()` como validado após execução observada; P2.2-C continua aberta até a exclusão funcional ser validada. Não houve autorização para merge em `main`.
