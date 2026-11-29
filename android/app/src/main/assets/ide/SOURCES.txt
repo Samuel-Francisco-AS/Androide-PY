@@ -1,13 +1,9 @@
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/rust/syntaxes/rust.tmLanguage.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/shellscript/syntaxes/shell-unix-bash.tmLanguage.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/python/syntaxes/MagicPython.tmLanguage.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/javascript/syntaxes/JavaScript.tmLanguage.json
-fwcd/vscode-kotlin@4a7c1538754828c1d22a8bee8ff3400045b4352a/syntaxes/kotlin.tmLanguage.json
-fwcd/vscode-kotlin@4a7c1538754828c1d22a8bee8ff3400045b4352a/language-configuration.json
-fwcd/vscode-kotlin@4a7c1538754828c1d22a8bee8ff3400045b4352a/LICENSE
-textmate/c.tmbundle@80c8e886b67227096a56aca6b92fe1587f76d603/Syntaxes/{C.plist,C++.plist,Platform.tmLanguage}
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/cpp/language-configuration.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/rust/language-configuration.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/shellscript/language-configuration.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/python/language-configuration.json
-microsoft/vscode@1e81fc75bb564738c29771d9b17c72e708a8211c/extensions/javascript/javascript-language-configuration.json
+# Bundled Python TextMate grammar
+
+- Component: MagicPython 1.1.1
+- Upstream: https://github.com/MagicStack/MagicPython
+- Commit: 7d0f2b22a5ad8fccbd7341bc7b7a715169283044
+- Source file: grammars/MagicPython.tmLanguage
+- Converted TextMate JSON asset: MagicPython.tmLanguage.json
+- License: MIT; see licenses/MagicStack-MagicPython.txt
+- Language configuration adapted from the VS Code Python extension at commit 1e81fc75bb564738c29771d9b17c72e708a8211c; see python-configuration.json.

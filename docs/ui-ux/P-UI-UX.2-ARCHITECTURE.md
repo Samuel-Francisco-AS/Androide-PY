@@ -3,8 +3,9 @@
 **Projeto:** Androide-PY  
 **Fase:** P-UI-UX — Reestruturação da interface e experiência de uso  
 **Etapa:** P-UI-UX.2 — Arquitetura e Identidade Visual  
-**Estado:** decisões documentais concluídas em 2026-11-29; implementação não iniciada  
-**Branch de planejamento:** `docs/p-ui-ux-planning`
+**Estado:** decisões documentais concluídas em 2026-11-29; P-UI-UX.3 em implementação na branch `feat/p-ui-ux-implementation`  
+**Branch de planejamento:** `docs/p-ui-ux-planning`  
+**Branch de implementação:** `feat/p-ui-ux-implementation`
 
 ## 1. Objetivo e fronteiras
 
@@ -187,7 +188,7 @@ Decisões:
 - encapsular o Sora em um componente/adaptador do projeto, para evitar espalhar APIs da biblioteca pelas telas;
 - liberar recursos/listeners do editor no descarte da View e impedir callbacks após liberação.
 
-A dependência só será incorporada após a prova de integração compilar e passar pelos critérios da avaliação. Se o Sora falhar em estabilidade, desempenho ou licenciamento, manter o componente atual temporariamente e reavaliar uma alternativa; não acoplar a arquitetura do aplicativo à API do Sora.
+A dependência foi incorporada somente à branch isolada `feat/p-ui-ux-implementation` para executar a prova de integração. Não mesclar à branch-base até build, IME/Gboard, lifecycle, desempenho físico e licenciamento serem aprovados. Se o Sora falhar em critério crítico, manter o fallback Compose e reavaliar uma alternativa; não acoplar a arquitetura do aplicativo à API do Sora.
 
 ## 7. Identidade visual aprovada
 
@@ -264,4 +265,4 @@ A etapa de implementação deve:
 7. executar testes automatizados/build e validação física no Moto G06;
 8. registrar evidências, regressões e limitações antes de encerrar.
 
-A etapa não declara o Sora integrado, não declara a nova UI implementada e não substitui os gates funcionais de P2.
+Este documento registra decisões de arquitetura; o estado real da implementação, as evidências e as pendências ficam no `P-UI-UX.3-IMPLEMENTATION.md`. A fase permanece independente dos gates funcionais de P2.
