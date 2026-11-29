@@ -431,3 +431,23 @@ A próxima execução física foi delimitada por Sam a dois testes. Os casos aba
 
 Os dois itens acima permanecem não aprovados, sem resultado PASS, e fora do escopo autorizado para esta rodada. A validação funcional de `delete_coordinate_map()` não substitui B3-PF-04. A execução destes casos não foi realizada por esta atualização documental.
 
+
+
+### 12.4 Resultado físico — P2.2-A / `type_text()` — 2026-11-29
+
+**Dispositivo:** Moto G06 — Android 15 / API 35  
+**Aplicativo:** Google Chrome — pacote `com.android.chrome`  
+**Mapa/ponto:** `teste_type_text` / `campo_de_texto`  
+**Texto:** `type_text() -> ok`  
+**Resultado:** **PASS**, conforme relato direto de Sam.
+
+- O Chrome foi aberto por `launch("com.android.chrome")`.
+- Após espera de 10 segundos, `tap_point("teste_type_text", "campo_de_texto")` atingiu o ponto calibrado e selecionou o campo de busca.
+- Após nova espera de 10 segundos, `type_text("type_text() -> ok")` inseriu o texto exato no campo.
+- O script verificou `completed is True` nos retornos de `tap_point()` e `type_text()`.
+- O script continha um texto de console legado (“Abrindo Instagram...”), mas o pacote efetivamente aberto foi o Chrome. Foi utilizado apenas um toque, suficiente para focar o campo neste cenário.
+- Sam confirmou visualmente o texto inserido e o sucesso do fluxo.
+
+**Limite da evidência:** não foi anexada a saída integral do console; o registro se baseia no script fornecido e na confirmação explícita do usuário. O PASS cobre o campo comum de busca do Chrome no Moto G06, não todos os aplicativos ou tipos de campo.
+
+**Estado atualizado da bateria:** P2.2-A / `type_text()` — PASS no cenário testado; P2.2-C / `delete_coordinate_map()` — AUTORIZADO, PENDENTE DE EXECUÇÃO. B3-PF-04 (cascata no SQLite real) e divergências de contexto/reprojeção permanecem dívidas técnicas deferidas e não aprovadas.
