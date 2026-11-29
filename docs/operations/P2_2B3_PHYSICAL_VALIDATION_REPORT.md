@@ -412,7 +412,7 @@ A próxima execução física foi delimitada por Sam a dois testes. Os casos aba
 - Usar um campo comum, focado e compatível com `ACTION_SET_TEXT`. A operação substitui o conteúdo atual; não testar append. Não usar campo de senha, sensível, numérico ou ambíguo.
 - Registrar retorno/código de erro e observar o campo no Instagram. `completed=True` comprova o estado terminal reportado pela API Android, não por si só o efeito visual pretendido.
 
-**Estado:** AUTORIZADO — PENDENTE DE EXECUÇÃO.
+**Estado atualizado:** EXECUTADO — PASS no cenário descrito na seção 12.4.
 
 ### 12.2 P2.2-C — exclusão funcional por `delete_coordinate_map()`
 
