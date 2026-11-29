@@ -1,7 +1,7 @@
 # Roadmap de Desenvolvimento
 
 **Projeto:** Androide PY  
-**Status:** P0/P1 integradas em `main`; P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A implementada, testada/build concluído e validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 e B2 concluídas no escopo de implementação/revisão/testes JVM/build; B2 passou nos 63 testes JVM da suíte (16 específicos) e no build debug em 2026-11-28. B3 pendente, incluindo validação física integrada. Branch de trabalho: `feat/p2-accessibility-automation`.
+**Status:** P0/P1 integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
 **Estratégia:** entregas incrementais, testes automatizados e validação física.
 
 ## Diretrizes
@@ -75,7 +75,7 @@ Entregas:
 
 **Objetivo:** permitir automações geométricas e semânticas por meio de um AccessibilityService nativo, habilitado explicitamente pelo usuário, mantendo Python como API pública e Kotlin como integração Android.
 
-**Estado atual:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado, com testes JVM/Python host, build debug e validação física de autorização/reinicialização normal. P2.2-A implementada, testes automatizados/build concluídos e validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 e B2 concluídas no escopo de implementação/revisão/testes JVM/build; B2 passou em 63 testes JVM (16 específicos) e no build debug. A validação física do mapa/overlay segue para a bateria integrada final da B3; o catálogo não anuncia `screen.*`. B3 pendente. Branch: `feat/p2-accessibility-automation`.
+**Estado atual:** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
 
 ### P2.0 — Preparação, baseline e contratos
 - Confirmar código/branch, SDKs e dispositivo real.
@@ -99,8 +99,8 @@ A configuração inicial da P2.1 recebia somente `typeWindowStateChanged`. Na P2
 A execução foi aprovada em três subetapas:
 
 - **P2.2-A — Núcleo de interação:** habilitar somente as capabilities Android necessárias; implementar coordenador/fila e protocolo operacional; `get_status`, `tap`, `type_text`, `swipe` e `scroll`; serializar gestos; aplicar timeout/cancelamento lógico; expor fachada Python e anunciar individualmente somente operações implementadas e testadas. `type_text()` inicialmente atua apenas em campos comuns; campos sensíveis ou ambíguos são bloqueados. Exceções por consentimento explícito para preenchimento sensível ficam para fase futura.
-- **P2.2-B — Captura e persistência dos mapas:** B1 (modelo/repositório Room) e B2 (sessão temporária/overlay) implementadas e aprovadas em revisão estática, testes JVM e build debug. B3 permanece responsável por seleção/nomeação/correção de múltiplos pontos, conclusão do mapa e integração com os contratos de reutilização. Conforme ADR-0007 e aprovação de Sam, scripts e dados atuais são de teste e podem ser descartados: a estratégia destrutiva foi mantida; comunicar novamente o impacto e obter decisão explícita antes de instalar APK que aplique o schema 3.
-- **P2.2-C — Reutilização e validação integrada:** implementar listar/obter/excluir mapas e `tap_point`, reprojeção de coordenadas, validação de pacote/orientação/contexto e integração ponta a ponta. Testar operações, persistência e limites em automação JVM/Python, build e Moto G06.
+- **P2.2-B — Captura e persistência dos mapas:** B1/B2/B3 fechadas operacionalmente em 2026-11-28 após revisão, testes automatizados, build e bateria física complementar. Captura múltipla, desfazer, nomes duplicados, persistência e `tap_point` foram exercitados no Moto G06. B3-PF-04 (prova física de `ON DELETE CASCADE` no SQLite real) foi diferido por decisão de Sam e permanece dívida técnica não aprovada. O risco de migração Room schema 2 → 3 foi comunicado antes da instalação e a autorização foi registrada.
+- **P2.2-C — Reutilização e validação integrada:** operações de listar/obter/excluir mapas e `tap_point`, reprojeção e validação de contexto implementadas; testes JVM/Python host e build debug aprovados. Validação física parcial confirma captura/persistência/listagem/consulta, nomes duplicados e `tap_point`; exclusão de mapa e divergências de contexto/reprojeção ainda precisam de evidência física. A etapa permanece aberta, sem impedir o fechamento operacional da P2.2-B.
 
 **Restrições transversais:** não criar outro worker Python ou banco; não bloquear a main thread; não solicitar `SYSTEM_ALERT_WINDOW`; não implementar screenshot/OCR, monitoramento contínuo ou leitura semântica ampla nesta etapa. O overlay intercepta intencionalmente os toques somente durante a captura.
 
@@ -124,7 +124,7 @@ A execução foi aprovada em três subetapas:
 
 **Decisões transversais P2:** a API dos scripts é síncrona, Kotlin é assíncrono internamente e a espera ocorre somente no worker serial Python; conteúdo comum é consultado sob demanda; campos sensíveis são bloqueados por padrão; consentimentos de leitura e escrita são independentes; saídas de execuções com acesso sensível não são persistidas por padrão e exigem consentimento separado para retenção; scripts não possuem sandbox e podem usar rede; screenshots, OCR e notificações ficam fora do escopo inicial; mapas são mínimos, locais e não exportados/transmitidos automaticamente. Consulte ADR-0008, ADR-0009 e os contratos operacionais P2.
 
-**Gate P2:** nenhuma capacidade é considerada concluída apenas por existir no contrato. Exigir implementação, testes, build e validação física conforme critérios da subetapa; documentar limitações por app/versão Android.
+**Gate P2:** nenhuma capacidade é considerada concluída apenas por existir no contrato. Exigir implementação, testes, build e validação física conforme critérios da subetapa; documentar limitações por app/versão Android. P2.2-B está fechada operacionalmente; P2.2-C permanece com validação física parcial; P2.3–P2.5 ainda não iniciadas.
 
 ## P3 — Notificações e eventos
 
