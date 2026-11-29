@@ -6,7 +6,7 @@ Androide PY é um projeto experimental de aplicativo Android que permite criar, 
 
 O projeto adota uma arquitetura *Python-first* com integração Android nativa: Python concentra a lógica de automação e orquestração; Kotlin fornece a integração com o sistema operacional, os serviços Android e a interface do aplicativo.
 
-> **Status:** P0 e P1 concluídas e integradas em `main`; itens diferidos da P1 permanecem documentados. P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
+> **Status:** P0 e P1 concluídas e integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A, P2.2-B e P2.2-C concluídas operacionalmente no escopo aprovado em 29/11/2026, com testes automatizados, build e validações físicas registradas conforme cada subetapa. Permanecem duas dívidas técnicas explicitamente deferidas: comprovação direta de `ON DELETE CASCADE` no SQLite real e validação física de divergências de contexto/reprojeção. P2.3–P2.5 ainda não iniciadas. A P2.2 está fechada operacionalmente, mas a branch `feat/p2-accessibility-automation` ainda não foi integrada em `main`. A fase paralela P-UI-UX está em andamento: P-UI-UX.1 — Diagnóstico e Planejamento concluída em 29/11/2026; P-UI-UX.2 — Arquitetura e Identidade Visual é a próxima etapa. Consulte o [roadmap](docs/ROADMAP.md) e os relatórios/checklists para o estado detalhado e as evidências.
 
 ## Objetivos
 
@@ -21,8 +21,8 @@ O projeto adota uma arquitetura *Python-first* com integração Android nativa: 
 
 - **Android:** Kotlin e Jetpack Compose.
 - **Runtime Python:** Chaquopy 17.2.0 configurado para CPython 3.13; execução validada no Moto G06 durante P0.
-- **Persistência:** Room 2.8.5 sobre SQLite, com repositórios Kotlin para scripts, versões e execuções; schema P1 versão 2; fallback destrutivo de desenvolvimento pode descartar dados locais, conforme ADR-0007; nenhum acesso Python direto ao banco.
-- **Integração:** Android Bridge atualmente implementa `mobile.device.get_info()` e `mobile.apps.launch(package_name)`; a fachada `mobile.screen` está implementada na branch P2, mas o catálogo ainda não anuncia capacidades `screen.*` até a aprovação dos testes correspondentes; a sessão de captura B2 possui somente ponto de entrada nativo interno, sem API pública nesta etapa. Shizuku/ADB/root permanecem opcionais e fora do núcleo.
+- **Persistência:** Room 2.8.5 sobre SQLite, com repositórios Kotlin para scripts, versões e execuções; schema P1 versão 2. O fallback destrutivo de desenvolvimento pode descartar dados locais, conforme ADR-0007; nenhum acesso Python direto ao banco.
+- **Integração:** Android Bridge implementa `mobile.device.get_info()` e `mobile.apps.launch(package_name)` na base P1. A branch P2 implementa a fachada `mobile.screen` e as operações de mapas de coordenadas aprovadas, mas capacidades só devem ser consideradas disponíveis conforme o catálogo e as evidências registrados no checklist P2. Shizuku/ADB/root permanecem opcionais e fora do núcleo.
 - **Execução:** executor Python serial, parâmetros via `params`, console por execução e histórico persistido; execução em segundo plano permanece em fase posterior.
 
 A arquitetura completa, suas fronteiras e suas limitações estão documentadas em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -36,31 +36,35 @@ A arquitetura completa, suas fronteiras e suas limitações estão documentadas 
 | [Roadmap](docs/ROADMAP.md) | Marcos, entregas e critérios de validação |
 | [Decisões arquiteturais](docs/adr/README.md) | Índice dos Architecture Decision Records |
 | [Checklist operacional P0](docs/operations/P0_EXECUTION_CHECKLIST.md) | Fases, subetapas e evidências |
-| [Build e testes](docs/operations/P0_BUILD_AND_TEST.md) | Sincronização e build sem ADB |
-| [Plano de integração](docs/operations/P0_INTEGRATION_TEST_PLAN.md) | Testes host/JVM e roteiro físico |
-| [Relatório da implementação P0](docs/operations/P0_IMPLEMENTATION_REPORT.md) | Entregas, evidências e validações da fundação |
-| [Checklist operacional P1](docs/operations/P1_EXECUTION_CHECKLIST.md) | Subetapas, critérios de aceite e evidências da biblioteca de scripts |
-| [Relatório da implementação P1](docs/operations/P1_IMPLEMENTATION_REPORT.md) | Decisões, implementação, testes e limitações da P1 |
+| [Build e testes P0](docs/operations/P0_BUILD_AND_TEST.md) | Sincronização e build sem ADB |
+| [Plano de integração P0](docs/operations/P0_INTEGRATION_TEST_PLAN.md) | Testes host/JVM e roteiro físico |
+| [Relatório P0](docs/operations/P0_IMPLEMENTATION_REPORT.md) | Entregas, evidências e validações da fundação |
+| [Checklist operacional P1](docs/operations/P1_EXECUTION_CHECKLIST.md) | Subetapas, critérios de aceite e evidências da biblioteca |
+| [Relatório P1](docs/operations/P1_IMPLEMENTATION_REPORT.md) | Decisões, implementação, testes e limitações da P1 |
 | [Checklist operacional P2](docs/operations/P2_EXECUTION_CHECKLIST.md) | Decomposição, prioridades, contratos e evidências da P2 |
-| [Relatório da implementação P2](docs/operations/P2_IMPLEMENTATION_REPORT.md) | Estado, decisões, riscos e validações da P2 |
-| [Contrato Python P2](docs/operations/P2_PYTHON_API.md) | API planejada `mobile.screen` e Mapas de Coordenadas |
+| [Relatório P2](docs/operations/P2_IMPLEMENTATION_REPORT.md) | Estado, decisões, riscos e validações da P2 |
+| [Contrato Python P2](docs/operations/P2_PYTHON_API.md) | API `mobile.screen` e Mapas de Coordenadas |
 | [Protocolo assíncrono P2](docs/operations/P2_ASYNC_PROTOCOL.md) | Comunicação interna Python/Kotlin/AccessibilityService |
 | [Revisão de segurança P2](docs/operations/P2_SECURITY_REVIEW.md) | Consentimento, minimização, retenção e riscos P2 |
 | [Contrato da sessão B2](docs/operations/P2_2B2_CAPTURE_SESSION_CONTRACT.md) | Sessão de captura, overlay, timer, lifecycle e critérios de aceite |
-
+| [Requisitos de UX](docs/ui-ux/UX_REQUIREMENTS.md) | Estrutura das telas, fluxos, navegação e requisitos transversais |
+| [Direção visual](docs/ui-ux/VISUAL_DIRECTION.md) | Referências visuais e princípios preliminares da identidade |
+ 
 ## Estado atual
 
-A P0 está integrada em `main`. O usuário reportou build APK, instalação e abertura no Moto G06, execução Python, stdout/stderr, tratamento de exceções, leitura de informações do aparelho, abertura de Configurações e persistência após reabertura. Os testes host Python (10) e JVM/Kotlin (31) foram reportados como aprovados. Consulte o [relatório P0](docs/operations/P0_IMPLEMENTATION_REPORT.md) para distinguir evidências automatizadas e relatos físicos.
+A **P0** está integrada em `main`. O usuário reportou build APK, instalação e abertura no Moto G06, execução Python, stdout/stderr, tratamento de exceções, leitura de informações do aparelho, abertura de Configurações e persistência após reabertura. Os testes host Python e JVM/Kotlin foram reportados como aprovados. Consulte o [relatório P0](docs/operations/P0_IMPLEMENTATION_REPORT.md) para distinguir evidências automatizadas e relatos físicos.
 
-A P1 foi integrada em `main` por Squash Merge da PR #2 em 25/11/2026. O escopo acordado foi validado no Moto G06; P1-TF13 e cenários adicionais de tipo inválido, fila cheia, falhas de persistência, dependências e fallback destrutivo específico permanecem diferidos, sem serem declarados aprovados. Consulte o [checklist P1](docs/operations/P1_EXECUTION_CHECKLIST.md) e o [relatório P1](docs/operations/P1_IMPLEMENTATION_REPORT.md).
+A **P1** foi integrada em `main` por Squash Merge da PR #2 em 25/11/2026. O escopo acordado foi validado no Moto G06; P1-TF13 e cenários adicionais de tipo inválido, fila cheia, falhas de persistência, dependências e fallback destrutivo específico permanecem diferidos, sem serem declarados aprovados. Consulte o [checklist P1](docs/operations/P1_EXECUTION_CHECKLIST.md) e o [relatório P1](docs/operations/P1_IMPLEMENTATION_REPORT.md).
 
-**P2 — estado atual:** P2.1-C permanece concluída no escopo validado. P2.2-A está implementada, testada/build concluído e com validação física parcial (4 PASS; `type_text()` adiado). P2.2-B1 e B2 estão implementadas, revisadas, testadas em JVM (63/63, incluindo 16 testes B2) e compiladas. O catálogo continua sem anunciar operações `screen.*`; B2 não publica API Python e B3 permanece pendente. A validação física do mapa/overlay está reservada à bateria integrada final da B3. Consulte o [roadmap](docs/ROADMAP.md), o [checklist P2](docs/operations/P2_EXECUTION_CHECKLIST.md) e o [relatório P2](docs/operations/P2_IMPLEMENTATION_REPORT.md).
+A **P2.1** foi concluída no escopo registrado. A **P2.2-A** implementou a fachada Python e a integração nativa para operações de interação; testes host/JVM e build foram aprovados, e a validação física de `type_text()` recebeu PASS no cenário documentado. A **P2.2-B** implementou captura e persistência dos Mapas de Coordenadas, com validações físicas de captura múltipla, desfazer, nomes duplicados, persistência e `tap_point()`. A **P2.2-C** implementou listagem, consulta, exclusão, reprojeção e validação de contexto; a exclusão funcional e os cenários documentados receberam validação física. As três subetapas foram fechadas operacionalmente em 29/11/2026. Isso não elimina as dívidas técnicas deferidas nem equivale à integração da branch P2 em `main`. Consulte o [roadmap](docs/ROADMAP.md), o [checklist P2](docs/operations/P2_EXECUTION_CHECKLIST.md) e o [relatório P2](docs/operations/P2_IMPLEMENTATION_REPORT.md).
+
+A **P-UI-UX** é uma fase paralela e independente da sequência funcional P2. A P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 29/11/2026. A próxima etapa, P-UI-UX.2 — Arquitetura e Identidade Visual, deverá detalhar a arquitetura de navegação, os componentes e o sistema visual antes da implementação. O My-CT é a referência prioritária para padrões de interação, navegação e componentes reutilizáveis; a adaptação deverá respeitar as necessidades, a arquitetura e a identidade próprias do Androide PY. Consulte os [requisitos de UX](docs/ui-ux/UX_REQUIREMENTS.md) e a [direção visual](docs/ui-ux/VISUAL_DIRECTION.md).
 
 ## Build e testes
 
 O projeto usa Gradle Wrapper 8.14.8, Compose BOM 2026.06.01 e Python host 3.13. Não é necessário instalar Gradle globalmente nem usar ADB.
 
-Para P0, consulte [Build e testes no Fedora](docs/operations/P0_BUILD_AND_TEST.md). Para consultar evidências e pendências da P1, siga o [checklist operacional P1](docs/operations/P1_EXECUTION_CHECKLIST.md). Para a futura implementação P2, use o checklist P2; builds e validações físicas continuam sob responsabilidade do usuário no Fedora/Moto G06. O APK será transferido ao Moto G06 pelo fluxo manual já utilizado no My-CT.
+Para sincronizar a branch de implementação P2 e executar suas verificações, siga os comandos e critérios do [checklist operacional P2](docs/operations/P2_EXECUTION_CHECKLIST.md). Para consultar evidências e pendências anteriores, siga os checklists P0 e P1. Builds e validações físicas continuam sob responsabilidade do usuário no Fedora/Moto G06. O APK será transferido ao Moto G06 pelo fluxo manual já utilizado no My-CT.
 
 ## Segurança e limitações
 
