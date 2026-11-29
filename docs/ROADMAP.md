@@ -222,3 +222,10 @@ Um marco só será considerado concluído quando:
 - a validação física necessária estiver concluída;
 - a documentação refletir o comportamento real;
 - limitações e débitos conhecidos estiverem registrados.
+
+
+### Atualização de validação física — 2026-11-29
+
+- **P2.2-A:** `type_text()` recebeu PASS físico no Moto G06 / Android 15 (API 35), com campo comum de busca do Google Chrome. O ponto persistido foi acionado por `tap_point()` e o texto de teste foi inserido. O PASS é limitado ao cenário observado.
+- **P2.2-C:** validação funcional de `delete_coordinate_map()` permanece autorizada e pendente de execução física.
+- **Dívidas técnicas deferidas:** comprovação direta de `ON DELETE CASCADE` no SQLite real e validação de divergências de contexto/reprojeção permanecem não aprovadas e fora da bateria atual.
