@@ -733,12 +733,13 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 ### B3-PF-02 — Desfazer vários pontos
 
-- [ ] Iniciar nova captura e adicionar pelo menos três pontos distintos.
-- [ ] Acionar Desfazer duas vezes; confirmar a sequência do contador (3 → 2 → 1) e que cada ação remove o último ponto adicionado.
-- [ ] Concluir o mapa restante e recuperá-lo pela API Python.
-- [ ] Confirmar que somente o primeiro ponto permanece persistido.
-- [ ] Como verificação de limite, tentar Desfazer quando não houver ponto removível, se a interface permitir; não deve haver contador negativo nem mutação indevida.
-- **PASS:** interface, Registry e persistência concordam; nenhum ponto desfeito reaparece.
+- [x] Iniciar nova captura e adicionar três pontos distintos.
+- [x] Acionar Desfazer duas vezes; contador observado: 3 → 2 → 1.
+- [x] Concluir o mapa restante e recuperá-lo pela API Python.
+- [x] Confirmar que somente o primeiro ponto permanece persistido; o segundo e o terceiro foram removidos.
+- [ ] Como verificação de limite, tentar Desfazer quando não houver ponto removível, se a interface permitir; não deve haver contador negativo nem mutação indevida. (Não executado nesta sessão.)
+- **Resultado físico — PASS (2026-11-28, Moto G06 / Android 15/API 35):** Sam confirmou a sequência do contador 3 → 2 → 1 e a consulta posterior dos mapas mostrou somente a primeira coordenada. Os pontos segundo e terceiro, desfeitos, não reapareceram na persistência.
+- **PASS do critério principal:** interface e persistência concordaram; nenhum ponto desfeito reapareceu. A verificação opcional do limite com zero pontos permanece não executada.
 
 ### B3-PF-03 — Rejeição de nomes duplicados
 
