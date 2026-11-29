@@ -1,0 +1,30 @@
+Androide PY — editor third-party notices
+
+Sora Editor 0.23.6
+Copyright (C) 2020-2024 Rosemoe. LGPL-2.1-or-later.
+Published artifacts:
+  io.github.Rosemoe.sora-editor:editor:0.23.6
+  io.github.Rosemoe.sora-editor:language-textmate:0.23.6
+Corresponding source:
+  https://github.com/Samuel-Francisco-AS/My-CT/releases/tag/myct-r4-v0.6.5-rc1
+Upstream source commit recorded by the reference project:
+  b1777d0d465b42515739ffe529b4ec1634ac2175
+The embedded TM4E portions retain EPL-2.0/MIT notices. See licenses/EPL-2.0.txt and NOTICE details in the upstream source archive.
+
+Python grammar
+MagicPython 1.1.1 by MagicStack, MIT, pinned to commit
+7d0f2b22a5ad8fccbd7341bc7b7a715169283044. See SOURCES.txt and
+licenses/MagicStack-MagicPython.txt.
+
+Adapted integration helper
+SoraPythonLanguages.kt is adapted from My-CT's IdeLanguages.kt
+(Samuel-Francisco-AS/My-CT, Apache-2.0), modified to load only the Python
+grammar and the Androide PY-authored theme. See licenses/MYCT-APACHE-2.0.txt.
+The Androide PY TextMate theme and SoraPythonEditor Compose adapter are
+project-authored.
+
+Other transitive notices: Gson (Apache-2.0), JCodings (MIT), Joni (MIT),
+SnakeYAML Engine (Apache-2.0), and Eclipse JDT annotations (EPL-2.0).
+Their license texts are bundled in licenses/.
+
+This notice does not change the licenses of third-party components and is not legal advice.

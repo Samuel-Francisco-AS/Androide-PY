@@ -1,0 +1,9 @@
+# Bundled Python TextMate grammar
+
+- Component: MagicPython 1.1.1
+- Upstream: https://github.com/MagicStack/MagicPython
+- Commit: 7d0f2b22a5ad8fccbd7341bc7b7a715169283044
+- Source file: grammars/MagicPython.tmLanguage
+- Converted TextMate JSON asset: MagicPython.tmLanguage.json
+- License: MIT; see licenses/MagicStack-MagicPython.txt
+- Language configuration adapted from the VS Code Python extension at commit 1e81fc75bb564738c29771d9b17c72e708a8211c; see python-configuration.json.

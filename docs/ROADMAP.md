@@ -142,7 +142,14 @@ A execução foi aprovada em três subetapas:
 
 **Diretrizes:** priorizar usabilidade sobre decoração; projetar para uso mobile; manter consistência entre telas e componentes; contemplar estados de carregamento, vazio, erro e indisponibilidade; preservar contratos e comportamentos funcionais já existentes. A reforma deve considerar as necessidades de interface previstas para P2.3, sem antecipar ou alterar o escopo funcional dessa fase.
 
-**Estado:** registrada e planejada; ainda não iniciada. A primeira atividade será a etapa 1 — Diagnóstico e Planejamento. A P-UI-UX pode avançar em paralelo à sequência funcional, inclusive P2.3, sem alterar sua ordem ou declarar suas entregas concluídas.
+**Estado:** P-UI-UX.1 — Diagnóstico e Planejamento e P-UI-UX.2 — Arquitetura e Identidade Visual **CONCLUÍDAS documentalmente em 2026-11-29**. A P-UI-UX.2 registrou a arquitetura do shell e dos três destinos, navegação global, arbitragem de gestos, organização das telas, contrato de salvamento/rascunho/execução, reuso seletivo do My-CT e identidade Industrial Futurista com tokens iniciais. A avaliação do Sora Editor concluiu pela viabilidade técnica preliminar e aprovou uma prova de integração, sem declarar a biblioteca integrada ou validada. A próxima etapa é P-UI-UX.3 — Implementação e validação. A fase permanece paralela à sequência funcional P2 e não altera seus escopos ou gates.
+
+**Documentos de planejamento:**
+- `docs/ui-ux/UX_REQUIREMENTS.md` — requisitos de experiência consolidados na P-UI-UX.1.
+- `docs/ui-ux/P-UI-UX.2-ARCHITECTURE.md` — arquitetura de interface, gestos, telas, salvamento, identidade e critérios de aceite.
+- `docs/ui-ux/VISUAL_DIRECTION.md` — direção Industrial Futurista e tokens visuais.
+- `docs/ui-ux/SORA_EDITOR_EVALUATION.md` — análise de compatibilidade, licenciamento e plano de prova do Sora.
+- `docs/adr/0010-sora-editor.md` — decisão arquitetural condicional sobre o editor.
 
 **Gate:** nova experiência implementada e validada nos fluxos acordados, com regressões funcionais verificadas e limitações documentadas.
 
@@ -256,3 +263,14 @@ Um marco só será considerado concluído quando:
 P2.2-A, P2.2-B e P2.2-C foram concluídas no escopo operacional aprovado, com implementação, testes/build registrados e validações físicas correspondentes aos critérios acordados. `type_text()` e `delete_coordinate_map()` receberam PASS nos cenários documentados no Moto G06.
 
 Permanecem como dívidas técnicas deferidas e não aprovadas: (1) comprovação direta de `ON DELETE CASCADE` no SQLite real; (2) validação física de divergências de pacote/orientação/contexto e comportamento de reprojeção. Esses itens não foram convertidos em PASS nem bloqueiam o fechamento operacional atual por decisão de escopo registrada. P2.3–P2.5 continuam não iniciadas; nenhum merge em `main` foi realizado ou autorizado.
+
+
+## P-UI-UX — Reestruturação da interface e experiência
+
+**Fase paralela à P2; não altera os contratos, sequência ou critérios de P2.3–P2.5.**
+
+- **P-UI-UX.1 — Diagnóstico e planejamento:** concluída documentalmente em 29/11/2026.
+- **P-UI-UX.2 — Arquitetura e identidade visual:** concluída documentalmente em 29/11/2026. Decididos shell de três destinos, menu global, console inferior, painel de parâmetros à direita, salvamento manual, confirmação de descarte/execução e identidade Industrial Futurista.
+- **P-UI-UX.3 — Implementação:** em andamento na branch `feat/p-ui-ux-implementation`, baseada em `feat/p2-accessibility-automation`. Shell, biblioteca, editor, configurações e integração Sora foram implementados em código. `testDebugUnitTest` e `assembleDebug` passaram no workflow Android; a adoção definitiva do Sora permanece condicionada a IME/Gboard, lifecycle, gestos e desempenho físico no Moto G06. A fase não está encerrada e não foi integrada em `main`.
+
+Critérios restantes: build debug/release e testes JVM aprovados; revisão de diff/licenças; validação física de navegação/gestos, salvamento e execução, teclado/IME, gavetas, histórico e Sora em documentos pequenos/médios/próximos de 1 MiB; evidências e limitações registradas. Ver [P-UI-UX.3 implementation report](ui-ux/P-UI-UX.3-IMPLEMENTATION.md).
