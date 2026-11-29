@@ -12,6 +12,7 @@
 - Manter o escopo pequeno o suficiente para diagnosticar falhas.
 - Tratar capacidades Android como adaptadores incrementais.
 - Revisar arquitetura e documentação quando evidências invalidarem uma premissa.
+- Decompor fases somente quando a separação for realmente necessária para organizar entregas, dependências, critérios de validação ou riscos; quando necessária, adotar a decomposição mínima suficiente e evitar subdivisões artificiais.
 
 ## P0 — Runtime Python e Android Bridge mínima
 
@@ -125,6 +126,25 @@ A execução foi aprovada em três subetapas:
 **Decisões transversais P2:** a API dos scripts é síncrona, Kotlin é assíncrono internamente e a espera ocorre somente no worker serial Python; conteúdo comum é consultado sob demanda; campos sensíveis são bloqueados por padrão; consentimentos de leitura e escrita são independentes; saídas de execuções com acesso sensível não são persistidas por padrão e exigem consentimento separado para retenção; scripts não possuem sandbox e podem usar rede; screenshots, OCR e notificações ficam fora do escopo inicial; mapas são mínimos, locais e não exportados/transmitidos automaticamente. Consulte ADR-0008, ADR-0009 e os contratos operacionais P2.
 
 **Gate P2:** nenhuma capacidade é considerada concluída apenas por existir no contrato. Exigir implementação, testes, build e validação física conforme critérios da subetapa; documentar limitações por app/versão Android. P2.2-A/B/C estão fechadas operacionalmente no escopo aprovado; dívidas técnicas deferidas permanecem não aprovadas e rastreadas. P2.3–P2.5 ainda não iniciadas.
+
+
+## P-UI-UX — Reestruturação da interface e experiência de uso
+
+**Natureza:** fase paralela e independente da P2; não integra sua numeração, sequência ou critérios de conclusão.
+
+**Objetivo:** reformular a interface e a experiência de uso do Androide-PY, melhorando clareza, consistência, navegação, acessibilidade e eficiência dos fluxos sem comprometer as funcionalidades existentes.
+
+**Etapas aprovadas:**
+
+1. **Diagnóstico e Planejamento:** inventariar telas e fluxos existentes, identificar problemas de interface/usabilidade e definir requisitos e prioridades da reforma.
+2. **Arquitetura e Identidade Visual:** estabelecer a organização da navegação, hierarquia de informação, padrões visuais e componentes reutilizáveis para a nova experiência.
+3. **Implementação e validação:** aplicar a nova interface, integrar os fluxos existentes e validar comportamento, usabilidade e apresentação no dispositivo Android de referência.
+
+**Diretrizes:** priorizar usabilidade sobre decoração; projetar para uso mobile; manter consistência entre telas e componentes; contemplar estados de carregamento, vazio, erro e indisponibilidade; preservar contratos e comportamentos funcionais já existentes. A reforma deve considerar as necessidades de interface previstas para P2.3, sem antecipar ou alterar o escopo funcional dessa fase.
+
+**Estado:** registrada e planejada; ainda não iniciada. A primeira atividade será a etapa 1 — Diagnóstico e Planejamento. A P-UI-UX pode avançar em paralelo à sequência funcional, inclusive P2.3, sem alterar sua ordem ou declarar suas entregas concluídas.
+
+**Gate:** nova experiência implementada e validada nos fluxos acordados, com regressões funcionais verificadas e limitações documentadas.
 
 ## P3 — Notificações e eventos
 
