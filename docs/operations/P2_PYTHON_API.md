@@ -1,6 +1,6 @@
 # P2.0.7 — Contrato público da API Python `mobile.screen`
 
-**Estado (conferência em 2026-11-28):** API v1 implementada na branch para `get_status`, `tap`, `type_text`, `swipe`, `scroll`, captura assíncrona por `CaptureHandle`, listagem/consulta/exclusão de mapas e `tap_point`. O catálogo anuncia as dez capacidades `screen.*` implementadas. Testes JVM/Python host e build debug foram reportados como aprovados; suíte Python host B3: 28/28 PASS. Validação física da P2.2-B aprovada no escopo registrado, incluindo captura múltipla e `tap_point`; P2.2-C ainda tem validação física parcial, com exclusão de mapa e divergências de contexto/reprojeção pendentes. `type_text()` continua sem validação física. Não houve merge em `main`.
+**Estado (atualização de escopo em 2026-11-29):** API v1 implementada na branch; catálogo com dez capacidades `screen.*`. Testes JVM/Python host e build debug foram reportados como aprovados; suíte Python host B3: 28/28 PASS. Validação física da P2.2-B aprovada no escopo registrado. Próxima bateria autorizada: validação de `type_text()` e exclusão funcional por `delete_coordinate_map()`, ambas ainda pendentes. Prova de `ON DELETE CASCADE` no SQLite real e divergências de contexto/reprojeção estão deferidas como dívidas técnicas, não aprovadas. Não houve merge em `main`.
 **Branch:** `feat/p2-accessibility-automation`  
 **Data:** 2026-11-25  
 **Dependência:** `P2_ASYNC_PROTOCOL.md` (protocolo interno v1).
@@ -224,7 +224,7 @@ A revisão de privacidade P2.0.8 e os ADRs-0008/0009 foram concluídos e aceitos
 - O catálogo `mobile.capabilities` anuncia dez operações `screen.*`: `get_status`, `tap`, `type_text`, `swipe`, `scroll`, `capture_coordinates`, `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`. A disponibilidade em runtime depende da autorização/conexão do AccessibilityService e das limitações do aplicativo Android de destino.
 - Verificação automatizada B3 reportada por Sam em 2026-11-28: testes Python host — 28/28 PASS; `:app:testDebugUnitTest` — `BUILD SUCCESSFUL` (sem total de testes preservado nesta evidência); `:app:assembleDebug` — `BUILD SUCCESSFUL`.
 - Validação física registrada: overlay/timer/cancelamento/adição/desfazer/conclusão; persistência e recuperação de mapas; múltiplos pontos; rejeição de nomes duplicados e colisão de nome de mapa; execução de `tap_point` com pontos persistidos. Ver `P2_2B3_PHYSICAL_VALIDATION_REPORT.md`.
-- Limites ainda abertos: `type_text()` não possui validação física; exclusão de mapa e rejeição física de pacote/orientação/contexto divergentes ainda não têm evidência registrada. A prova de `ON DELETE CASCADE` no SQLite real foi diferida como dívida técnica, não aprovada.
+- Validações físicas pendentes na próxima bateria autorizada: `type_text()` e exclusão funcional por `delete_coordinate_map()`. Dívidas técnicas deferidas, fora desta bateria: prova de `ON DELETE CASCADE` no SQLite real e testes físicos de divergências de pacote/orientação/contexto e reprojeção. Nenhum desses itens deferidos está aprovado.
 - P2.2-B está fechada operacionalmente. P2.2-C tem implementação e verificação automatizada/build concluídas, mas validação física parcial. P2.3 e P2.4 definirão as capacidades de consulta e identificação semântica; não fazem parte desta API v1.
 
 ## 6. Diagnóstico persistente — `mobile.diagnostics`
