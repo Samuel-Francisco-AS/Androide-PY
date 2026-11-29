@@ -3,7 +3,7 @@
 **Projeto:** Androide-PY  
 **Fase:** P-UI-UX — Reestruturação da interface e experiência de uso  
 **Etapa:** P-UI-UX.1 — Diagnóstico e Planejamento  
-**Status deste documento:** direção funcional consolidada; etapa ainda não formalmente encerrada.  
+**Status deste documento:** requisitos consolidados; P-UI-UX.1 — Diagnóstico e Planejamento concluída em 2026-11-29.  
 **Branch de documentação:** `docs/p-ui-ux-planning`
 
 ## 1. Objetivo e limites
@@ -131,7 +131,11 @@ Os itens abaixo permanecem intencionalmente abertos:
 
 Essas decisões não devem ser antecipadas sem análise na etapa P-UI-UX.2.
 
-## 9. Critério para encerrar P-UI-UX.1
+## 9. Encerramento de P-UI-UX.1
+
+P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 2026-11-29. A estrutura de três telas, fluxos principais, navegação global, comportamento das gavetas, responsabilidades de configurações, requisitos transversais e pontos reservados à P-UI-UX.2 foram registrados e revisados. O encerramento não aprova antecipadamente decisões de arquitetura detalhada nem autoriza implementação; esses trabalhos pertencem às etapas seguintes.
+
+## 10. Critério de encerramento (referência)
 
 A etapa pode ser encerrada quando:
 - a estrutura de três telas e seus papéis estiver documentada;
