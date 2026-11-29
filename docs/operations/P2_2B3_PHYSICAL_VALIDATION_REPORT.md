@@ -309,7 +309,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
 | B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PASS** — 2026-11-28 |
 | B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **DIFERIDO** — dívida técnica futura, fora do gate atual |
-| B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo nomeado correto usando mapa persistido | **PENDENTE** — teste recente foi `screen.tap` |
+| B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo nomeado correto usando mapa persistido | **PASS** — 2026-11-28 |
 
 ### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
 
@@ -361,19 +361,20 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Sam decidiu deixar a comprovação física da cascata como dívida técnica para o futuro. Não haverá instrumentação temporária, alteração de código nem novo APK para este teste nesta etapa.
 - A ausência do mapa na API, isoladamente, não comprova a remoção das linhas filhas. A dívida deverá ser retomada futuramente com método seguro e autorizado de inspeção sem ADB.
 
-### 10.5 Teste físico auxiliar — `screen.tap` no Instagram (2026-11-28)
+### 10.5 Resultado físico — B3-PF-05: execução de `tap_point` (2026-11-28)
 
 **Dispositivo:** Moto G06 — Android 15 / API 35  
-**Resultado:** **PASS para `screen.tap`**, conforme relato direto de Sam; **não satisfaz B3-PF-05**.
+**Resultado:** **PASS**, conforme relato direto de Sam.
 
-- O script abriu o Instagram pelo pacote `com.instagram.android`.
-- Após cinco segundos, `tap(495, 243)` abriu o primeiro Story.
-- Após nova espera de cinco segundos, três chamadas de `tap(671, 886)` avançaram os Stories, com intervalos aleatórios de 2 a 6 segundos.
-- Sam confirmou que os toques respeitaram as coordenadas e produziram o comportamento esperado.
+- O script abriu o Instagram pelo pacote `com.instagram.android` e aguardou cinco segundos.
+- Executou `tap_point("B3-PF-03-teste_fisico_tap_point-2", "abrir_story")`; o toque atingiu o ponto calibrado e abriu o primeiro Story.
+- Após nova espera de cinco segundos, executou três chamadas de `tap_point("B3-PF-03-teste_fisico_tap_point-2", "passar_story")`, com intervalos variáveis de 2 a 6 segundos entre os avanços.
+- Sam confirmou que os toques seguiram as coordenadas corretas e acionaram as ações esperadas.
+- O script verificou o campo `completed` no retorno de cada operação e interromperia a execução se algum toque não fosse concluído.
 
-**Classificação correta:** o teste valida o despacho físico de coordenadas diretas pela operação `mobile.screen.tap()`. Embora as coordenadas tenham sido originalmente capturadas pelo Overlay, o script executado não chamou `tap_point(map_name, point_name)`. Assim, não validou recuperação do mapa persistido nem a validação de contexto própria de `tap_point`. B3-PF-05 permanece pendente; não reclassificar este teste como PASS de PF-05.
+**Classificação:** este teste exercitou efetivamente `mobile.screen.tap_point(map_name, point_name)` com mapa e pontos persistidos. O resultado comprova a recuperação e utilização dos pontos nomeados no fluxo Python/Bridge, no contexto físico testado. **B3-PF-05: PASS.**
 
-### 10.5 Regras e pré-condições
+### 10.6 Regras e pré-condições
 
 - Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
 - Não usar ADB. B3-PF-04 está diferido como dívida técnica futura e não deve ser executado nesta etapa; qualquer retomada exige método seguro sem ADB e autorização explícita.
@@ -381,7 +382,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
 - Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
 
-### 10.6 Critério de fechamento
+### 10.7 Critério de fechamento
 
-Por decisão de Sam em 2026-11-28, B3-PF-04 foi formalmente diferido como dívida técnica futura e fica fora do gate operacional atual; permanece não aprovado. A P2.2-B poderá ser encerrada após aprovação de B3-PF-01, PF-02, PF-03 e PF-05, conferência da matriz aplicável e registro final. A limitação da prova física de `ON DELETE CASCADE` no SQLite real deverá permanecer explícita no relatório. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado.
+O gate operacional da P2.2-B foi atendido em 2026-11-28: B3-PF-01, PF-02, PF-03 e PF-05 estão aprovados, com resultados registrados neste relatório. **P2.2-B: FECHADA operacionalmente nesta branch.** B3-PF-04 foi formalmente diferido por decisão de Sam e permanece não aprovado como dívida técnica futura, fora do gate; a prova física de `ON DELETE CASCADE` no SQLite real continua pendente. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado foi marcado como aprovado. Este fechamento não realiza nem autoriza merge em `main`.
 
