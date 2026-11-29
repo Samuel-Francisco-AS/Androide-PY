@@ -1,11 +1,35 @@
 package com.samuel.androidepy.ui
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * Shared geometry for the Industrial Futurist visual language.
+ * Kept in the theme package so shell and destination surfaces use one definition.
+ */
+internal object AndroidePyGeometry {
+    val Control = CutCornerShape(
+        topStart = 0.dp,
+        topEnd = 6.dp,
+        bottomEnd = 0.dp,
+        bottomStart = 6.dp
+    )
+    val Panel = CutCornerShape(
+        topStart = 0.dp,
+        topEnd = 10.dp,
+        bottomEnd = 0.dp,
+        bottomStart = 10.dp
+    )
+    val Drawer = CutCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)
+}
 
 private val IndustrialColors = darkColorScheme(
     primary = Color(0xFFF0B83E),
@@ -33,17 +57,40 @@ private val IndustrialColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD4)
 )
 
+private val IndustrialTypography = Typography().let { base ->
+    base.copy(
+        headlineLarge = base.headlineLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.4.sp
+        ),
+        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = base.labelLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.4.sp
+        ),
+        labelSmall = base.labelSmall.copy(
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.7.sp
+        )
+    )
+}
+
+private val IndustrialShapes = Shapes(
+    extraSmall = CutCornerShape(2.dp),
+    small = CutCornerShape(4.dp),
+    medium = AndroidePyGeometry.Control,
+    large = CutCornerShape(8.dp),
+    extraLarge = AndroidePyGeometry.Panel
+)
+
 @Composable
 fun AndroidePyTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = IndustrialColors,
-        shapes = androidx.compose.material3.Shapes(
-            extraSmall = RoundedCornerShape(4.dp),
-            small = RoundedCornerShape(6.dp),
-            medium = RoundedCornerShape(10.dp),
-            large = RoundedCornerShape(12.dp),
-            extraLarge = RoundedCornerShape(16.dp)
-        ),
+        typography = IndustrialTypography,
+        shapes = IndustrialShapes,
         content = content
     )
 }

@@ -38,3 +38,8 @@ Correção aplicada:
 - o divisor obsoleto foi substituído por `HorizontalDivider`.
 
 A primeira build desta rodada foi compilada, mas a captura no Moto G06 revelou a regressão. A correção acima ainda exige nova compilação e nova validação física. Não declarar a rodada aprovada antes dessa conferência.
+
+
+## Correção de compilação — definição compartilhada de geometria
+
+A compilação após a correção de edge-to-edge revelou que `AndroidePyGeometry` era referenciada pelo shell e pela Biblioteca, mas não estava definida no arquivo de tema publicado. A definição compartilhada foi adicionada ao `AndroidePyTheme.kt`, junto com as formas e tipografia industriais usadas pelo tema. Isso centraliza `Control`, `Panel` e `Drawer` e elimina as referências não resolvidas. A compilação local ainda precisa ser repetida; não há aprovação de build ou de validação física registrada para esta correção.
