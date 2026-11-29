@@ -142,7 +142,11 @@ A execução foi aprovada em três subetapas:
 
 **Diretrizes:** priorizar usabilidade sobre decoração; projetar para uso mobile; manter consistência entre telas e componentes; contemplar estados de carregamento, vazio, erro e indisponibilidade; preservar contratos e comportamentos funcionais já existentes. A reforma deve considerar as necessidades de interface previstas para P2.3, sem antecipar ou alterar o escopo funcional dessa fase.
 
-**Estado:** registrada e planejada; ainda não iniciada. A primeira atividade será a etapa 1 — Diagnóstico e Planejamento. A P-UI-UX pode avançar em paralelo à sequência funcional, inclusive P2.3, sem alterar sua ordem ou declarar suas entregas concluídas.
+**Estado:** P-UI-UX.1 — Diagnóstico e Planejamento em consolidação, com estrutura de três telas, navegação global, comportamento do editor/gavetas, configurações e direção visual preliminar registrados em documentação própria. A etapa ainda não foi formalmente encerrada; permanece pendente revisão final dos registros. A fase pode avançar em paralelo à sequência funcional, inclusive P2.3, sem alterar sua ordem ou declarar suas entregas concluídas.
+
+**Documentos de planejamento:**
+- `docs/ui-ux/UX_REQUIREMENTS.md` — estrutura das três telas, fluxos, navegação, console, parâmetros, salvamento, configurações, requisitos transversais e pontos reservados à P-UI-UX.2.
+- `docs/ui-ux/VISUAL_DIRECTION.md` — direção Matrix cinematográfico, preto profundo como fundo dominante, verde neon e princípios de legibilidade/movimento.
 
 **Gate:** nova experiência implementada e validada nos fluxos acordados, com regressões funcionais verificadas e limitações documentadas.
 
