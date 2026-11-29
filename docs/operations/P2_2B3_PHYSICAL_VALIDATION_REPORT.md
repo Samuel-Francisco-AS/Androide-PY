@@ -307,7 +307,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 |---|---|---|---|
 | B3-PF-01 | Captura/persistência de múltiplos pontos | Três pontos nomeados recuperados com coordenadas pixel e normalizadas | **PASS** — 2026-11-28 |
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
-| B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | PENDENTE |
+| B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PARCIAL** — duplicidade de ponto PASS; colisão de mapa pendente |
 | B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | PENDENTE |
 | B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
 
@@ -335,7 +335,18 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 
 **Limite da evidência:** a tentativa de Desfazer com zero pontos não foi executada; permanece fora do PASS do critério principal. A saída integral do mapa não foi preservada nesta sessão.
 
-### 10.3 Regras e pré-condições
+### 10.3 Resultado físico parcial — B3-PF-03 (2026-11-28)
+
+**Dispositivo:** Moto G06 — Android 15 / API 35  
+**Resultado:** **PASS para duplicidade de nomes de pontos; caso composto ainda parcial.**
+
+- Durante uma mesma captura, o sistema rejeitou a tentativa de adicionar `PONTO_A` após o registro de `ponto_a`.
+- A inclusão de `ponto_b` foi aceita.
+- A consulta do mapa persistido retornou somente `ponto_a` e `ponto_b`, confirmando que o ponto duplicado não foi persistido e que os dois pontos válidos permaneceram.
+- O comportamento observado é compatível com a implementação de `CoordinateCaptureRegistry.addPoint()`, que aplica `trim()` e compara nomes com `equals(ignoreCase = true)`.
+- **Não foi reportada nesta sessão a tentativa de criar um segundo mapa com o nome exato de um mapa já existente.** Essa parte permanece pendente; portanto, B3-PF-03 não é declarado integralmente PASS.
+
+### 10.4 Regras e pré-condições
 
 - Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
 - Não usar ADB. Para B3-PF-04, definir previamente um método seguro sem ADB para comprovar a remoção das linhas filhas no SQLite real. Se isso exigir instrumentação ou mudança de código não existente, interromper e solicitar decisão antes de implementá-la.
@@ -343,7 +354,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
 - Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
 
-### 10.4 Critério de fechamento
+### 10.5 Critério de fechamento
 
 B3-PF-01 a B3-PF-05 devem ser executados e aprovados individualmente, com evidências registradas. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado. A P2.2-B permanece **ABERTA** até a aprovação dos cinco testes, a conferência da matriz completa e o registro final de encerramento por Sam.
 
