@@ -3,7 +3,7 @@
 **Projeto:** Androide-PY  
 **Fase:** P-UI-UX — Reestruturação da interface e experiência de uso  
 **Etapa:** P-UI-UX.1 — Diagnóstico e Planejamento  
-**Status deste documento:** requisitos consolidados; P-UI-UX.1 — Diagnóstico e Planejamento concluída em 2026-11-29.  
+**Status deste documento:** baseline de requisitos consolidada na P-UI-UX.1; arquitetura e identidade detalhadas na P-UI-UX.2 em 2026-11-29.  
 **Branch de documentação:** `docs/p-ui-ux-planning`
 
 ## 1. Objetivo e limites
@@ -129,11 +129,11 @@ Os itens abaixo permanecem intencionalmente abertos:
 - Escolha de tipografia, ícones, tokens de cor, superfícies, efeitos e animações.
 - Avaliação de componentes/editor existentes e possíveis alternativas.
 
-Essas decisões não devem ser antecipadas sem análise na etapa P-UI-UX.2.
+As decisões foram detalhadas na P-UI-UX.2 e estão registradas em [P-UI-UX.2-ARCHITECTURE.md](P-UI-UX.2-ARCHITECTURE.md), [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md) e [SORA_EDITOR_EVALUATION.md](SORA_EDITOR_EVALUATION.md). A avaliação do Sora está condicionada à prova de integração; não representa adoção validada.
 
 ## 9. Encerramento de P-UI-UX.1
 
-P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 2026-11-29. A estrutura de três telas, fluxos principais, navegação global, comportamento das gavetas, responsabilidades de configurações, requisitos transversais e pontos reservados à P-UI-UX.2 foram registrados e revisados. O encerramento não aprova antecipadamente decisões de arquitetura detalhada nem autoriza implementação; esses trabalhos pertencem às etapas seguintes.
+P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 2026-11-29. A estrutura de três telas, fluxos principais, navegação global, comportamento das gavetas, responsabilidades de configurações, requisitos transversais e pontos reservados à P-UI-UX.2 foram registrados e revisados. A P-UI-UX.2 — Arquitetura e Identidade Visual foi concluída documentalmente em 2026-11-29. Suas decisões não alteram os requisitos funcionais aqui consolidados e estão registradas no documento de arquitetura dedicado. A implementação permanece reservada à P-UI-UX.3.
 
 ## 10. Critério de encerramento (referência)
 

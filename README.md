@@ -6,7 +6,7 @@ Androide PY é um projeto experimental de aplicativo Android que permite criar, 
 
 O projeto adota uma arquitetura *Python-first* com integração Android nativa: Python concentra a lógica de automação e orquestração; Kotlin fornece a integração com o sistema operacional, os serviços Android e a interface do aplicativo.
 
-> **Status:** P0 e P1 concluídas e integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A, P2.2-B e P2.2-C concluídas operacionalmente no escopo aprovado em 29/11/2026, com testes automatizados, build e validações físicas registradas conforme cada subetapa. Permanecem duas dívidas técnicas explicitamente deferidas: comprovação direta de `ON DELETE CASCADE` no SQLite real e validação física de divergências de contexto/reprojeção. P2.3–P2.5 ainda não iniciadas. A P2.2 está fechada operacionalmente, mas a branch `feat/p2-accessibility-automation` ainda não foi integrada em `main`. A fase paralela P-UI-UX está em andamento: P-UI-UX.1 — Diagnóstico e Planejamento concluída em 29/11/2026; P-UI-UX.2 — Arquitetura e Identidade Visual é a próxima etapa. Consulte o [roadmap](docs/ROADMAP.md) e os relatórios/checklists para o estado detalhado e as evidências.
+> **Status:** P0 e P1 concluídas e integradas em `main`. P2.0 e P2.1-A/B/C concluídas. P2.2-A, P2.2-B e P2.2-C concluídas operacionalmente no escopo aprovado em 29/11/2026, com testes automatizados, build e validações físicas registradas conforme cada subetapa. Permanecem duas dívidas técnicas explicitamente deferidas: comprovação direta de `ON DELETE CASCADE` no SQLite real e validação física de divergências de contexto/reprojeção. P2.3–P2.5 ainda não iniciadas. A P2.2 está fechada operacionalmente, mas a branch `feat/p2-accessibility-automation` ainda não foi integrada em `main`. A fase paralela P-UI-UX está em andamento: P-UI-UX.1 — Diagnóstico e Planejamento e P-UI-UX.2 — Arquitetura e Identidade Visual foram concluídas documentalmente em 29/11/2026; P-UI-UX.3 — Implementação e validação é a próxima etapa. Consulte o [roadmap](docs/ROADMAP.md) e os relatórios/checklists para o estado detalhado e as evidências.
 
 ## Objetivos
 
@@ -48,7 +48,10 @@ A arquitetura completa, suas fronteiras e suas limitações estão documentadas 
 | [Revisão de segurança P2](docs/operations/P2_SECURITY_REVIEW.md) | Consentimento, minimização, retenção e riscos P2 |
 | [Contrato da sessão B2](docs/operations/P2_2B2_CAPTURE_SESSION_CONTRACT.md) | Sessão de captura, overlay, timer, lifecycle e critérios de aceite |
 | [Requisitos de UX](docs/ui-ux/UX_REQUIREMENTS.md) | Estrutura das telas, fluxos, navegação e requisitos transversais |
-| [Direção visual](docs/ui-ux/VISUAL_DIRECTION.md) | Referências visuais e princípios preliminares da identidade |
+| [Direção visual](docs/ui-ux/VISUAL_DIRECTION.md) | Identidade Industrial Futurista, paleta e tokens visuais |
+| [Arquitetura P-UI-UX.2](docs/ui-ux/P-UI-UX.2-ARCHITECTURE.md) | Shell, navegação, gavetas, telas, salvamento e decisões de interface |
+| [Avaliação Sora Editor](docs/ui-ux/SORA_EDITOR_EVALUATION.md) | Viabilidade, compatibilidade, licenças e prova técnica do editor |
+| [ADR-0010 — Sora Editor](docs/adr/0010-sora-editor.md) | Decisão condicional de adoção do Sora Editor |
  
 ## Estado atual
 
@@ -58,7 +61,7 @@ A **P1** foi integrada em `main` por Squash Merge da PR #2 em 25/11/2026. O esco
 
 A **P2.1** foi concluída no escopo registrado. A **P2.2-A** implementou a fachada Python e a integração nativa para operações de interação; testes host/JVM e build foram aprovados, e a validação física de `type_text()` recebeu PASS no cenário documentado. A **P2.2-B** implementou captura e persistência dos Mapas de Coordenadas, com validações físicas de captura múltipla, desfazer, nomes duplicados, persistência e `tap_point()`. A **P2.2-C** implementou listagem, consulta, exclusão, reprojeção e validação de contexto; a exclusão funcional e os cenários documentados receberam validação física. As três subetapas foram fechadas operacionalmente em 29/11/2026. Isso não elimina as dívidas técnicas deferidas nem equivale à integração da branch P2 em `main`. Consulte o [roadmap](docs/ROADMAP.md), o [checklist P2](docs/operations/P2_EXECUTION_CHECKLIST.md) e o [relatório P2](docs/operations/P2_IMPLEMENTATION_REPORT.md).
 
-A **P-UI-UX** é uma fase paralela e independente da sequência funcional P2. A P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 29/11/2026. A próxima etapa, P-UI-UX.2 — Arquitetura e Identidade Visual, deverá detalhar a arquitetura de navegação, os componentes e o sistema visual antes da implementação. O My-CT é a referência prioritária para padrões de interação, navegação e componentes reutilizáveis; a adaptação deverá respeitar as necessidades, a arquitetura e a identidade próprias do Androide PY. Consulte os [requisitos de UX](docs/ui-ux/UX_REQUIREMENTS.md) e a [direção visual](docs/ui-ux/VISUAL_DIRECTION.md).
+A **P-UI-UX** é uma fase paralela e independente da sequência funcional P2. A P-UI-UX.1 — Diagnóstico e Planejamento foi concluída em 29/11/2026. A P-UI-UX.2 — Arquitetura e Identidade Visual foi concluída documentalmente em 29/11/2026: shell de três destinos, navegação global, arbitragem de gestos, estrutura das telas, contrato de salvamento/execução e identidade Industrial Futurista estão registrados. O Sora Editor foi aprovado como candidato prioritário, condicionado a prova técnica e de licenciamento; ainda não foi integrado. A próxima etapa é P-UI-UX.3 — Implementação e validação. Consulte [requisitos de UX](docs/ui-ux/UX_REQUIREMENTS.md), [arquitetura P-UI-UX.2](docs/ui-ux/P-UI-UX.2-ARCHITECTURE.md), [direção visual](docs/ui-ux/VISUAL_DIRECTION.md) e [avaliação Sora](docs/ui-ux/SORA_EDITOR_EVALUATION.md).
 
 ## Build e testes
 

@@ -142,11 +142,14 @@ A execução foi aprovada em três subetapas:
 
 **Diretrizes:** priorizar usabilidade sobre decoração; projetar para uso mobile; manter consistência entre telas e componentes; contemplar estados de carregamento, vazio, erro e indisponibilidade; preservar contratos e comportamentos funcionais já existentes. A reforma deve considerar as necessidades de interface previstas para P2.3, sem antecipar ou alterar o escopo funcional dessa fase.
 
-**Estado:** P-UI-UX.1 — Diagnóstico e Planejamento **CONCLUÍDA em 2026-11-29**. A auditoria da interface atual e da referência My-CT foi consolidada; a estrutura de três telas, navegação global, fluxos da biblioteca/editor, comportamento do console e da gaveta de parâmetros, salvamento, configurações, requisitos transversais e direção visual foram registrados e revisados nos documentos próprios. A conclusão encerra somente a etapa de diagnóstico e planejamento; não representa aprovação de arquitetura detalhada, implementação ou validação da nova interface. A P-UI-UX.2 é a próxima etapa e será abordada separadamente. A fase pode avançar em paralelo à sequência funcional, inclusive P2.3, sem alterar sua ordem ou declarar suas entregas concluídas.
+**Estado:** P-UI-UX.1 — Diagnóstico e Planejamento e P-UI-UX.2 — Arquitetura e Identidade Visual **CONCLUÍDAS documentalmente em 2026-11-29**. A P-UI-UX.2 registrou a arquitetura do shell e dos três destinos, navegação global, arbitragem de gestos, organização das telas, contrato de salvamento/rascunho/execução, reuso seletivo do My-CT e identidade Industrial Futurista com tokens iniciais. A avaliação do Sora Editor concluiu pela viabilidade técnica preliminar e aprovou uma prova de integração, sem declarar a biblioteca integrada ou validada. A próxima etapa é P-UI-UX.3 — Implementação e validação. A fase permanece paralela à sequência funcional P2 e não altera seus escopos ou gates.
 
 **Documentos de planejamento:**
-- `docs/ui-ux/UX_REQUIREMENTS.md` — estrutura das três telas, fluxos, navegação, console, parâmetros, salvamento, configurações, requisitos transversais e pontos reservados à P-UI-UX.2.
-- `docs/ui-ux/VISUAL_DIRECTION.md` — direção Matrix cinematográfico, preto profundo como fundo dominante, verde neon e princípios de legibilidade/movimento.
+- `docs/ui-ux/UX_REQUIREMENTS.md` — requisitos de experiência consolidados na P-UI-UX.1.
+- `docs/ui-ux/P-UI-UX.2-ARCHITECTURE.md` — arquitetura de interface, gestos, telas, salvamento, identidade e critérios de aceite.
+- `docs/ui-ux/VISUAL_DIRECTION.md` — direção Industrial Futurista e tokens visuais.
+- `docs/ui-ux/SORA_EDITOR_EVALUATION.md` — análise de compatibilidade, licenciamento e plano de prova do Sora.
+- `docs/adr/0010-sora-editor.md` — decisão arquitetural condicional sobre o editor.
 
 **Gate:** nova experiência implementada e validada nos fluxos acordados, com regressões funcionais verificadas e limitações documentadas.
 

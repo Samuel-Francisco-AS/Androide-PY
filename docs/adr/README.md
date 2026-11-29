@@ -17,6 +17,7 @@ ADRs preservam o contexto de uma escolha, alternativas consideradas, consequênc
 | [ADR-0007](0007-local-data-preservation-policy.md) | Preservação de dados locais durante o desenvolvimento | Aceito |
 | [ADR-0008](0008-accessibility-service-bridge-and-lifecycle.md) | AccessibilityService, gateway e fronteira da Android Bridge | Aceito; P2.1 validada; P2.2-A e B1/B2 implementadas; 63 testes JVM e build debug aprovados; validação física integrada pendente para B3 |
 | [ADR-0009](0009-sensitive-data-consent-and-retention.md) | Consentimento para dados sensíveis e retenção de saídas | Aceito para P2; implementação pendente |
+| [ADR-0010](0010-sora-editor.md) | Sora Editor como componente de edição de código | Aceito para prova de integração; adoção definitiva condicionada |
 
 ## Modelo
 

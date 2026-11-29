@@ -2,78 +2,77 @@
 
 **Projeto:** Androide-PY  
 **Fase:** P-UI-UX — Reestruturação da interface e experiência de uso  
-**Etapa relacionada:** P-UI-UX.2 — Arquitetura e Identidade Visual  
-**Status:** direção visual preliminar aprovada; sistema visual detalhado ainda não especificado.
+**Etapa:** P-UI-UX.2 — Arquitetura e Identidade Visual  
+**Status:** direção Industrial Futurista aprovada em 2026-11-29  
+**Especificação complementar:** [P-UI-UX.2 — Arquitetura de interface e sistema visual](P-UI-UX.2-ARCHITECTURE.md)
 
-## 1. Referência conceitual
+## 1. Direção aprovada
 
-A identidade visual do Androide-PY será inspirada no universo visual de **Matrix**, com preferência pela direção **Matrix cinematográfico**.
+A identidade visual do Androide-PY será **Industrial Futurista**, adaptada dos padrões visuais do My-CT.
 
-A inspiração deve orientar atmosfera, contraste, cor, tipografia, detalhes gráficos e feedbacks. Não se pretende reproduzir literalmente interfaces dos filmes nem sacrificar usabilidade em favor de efeitos decorativos.
+A direção Matrix cinematográfico registrada anteriormente deixa de ser a identidade primária. A escolha atual privilegia uma ferramenta técnica de aparência robusta, precisa e funcional, com preto profundo, superfícies escuras, dourado/bronze e geometria angular.
 
-O My-CT permanece como referência de arquitetura de interação, navegação e comportamento de componentes, mas sua identidade visual baseada em Deus Ex: Human Revolution não deve ser transplantada para o Androide-PY.
+O My-CT é referência de engenharia visual e interação, mas o Androide-PY deve manter marca, hierarquia, conteúdo e assinatura próprios. Não reproduzir literalmente telas, nome ou elementos de marca do My-CT.
 
-## 2. Direção aprovada
+## 2. Paleta e tokens iniciais
 
-- Atmosfera tecnológica, cinematográfica e expressiva.
-- Verde neon como cor de destaque e sinalização.
-- Preto profundo como fundo dominante.
-- Elementos gráficos estilizados inspirados em sistemas digitais, códigos e interfaces técnicas.
-- Brilhos, contornos e efeitos luminosos usados com intenção e hierarquia.
-- Interface visualmente marcante, mas com leitura confortável durante sessões prolongadas de edição.
+Os valores abaixo formam a base aprovada do sistema visual. Foram derivados da paleta funcional do My-CT e adotados como tokens semânticos do Androide-PY. A implementação deve centralizar esses valores no tema; não espalhar cores hexadecimais pelos composables.
 
-## 3. Fundo e superfícies
+| Token | Valor | Aplicação |
+|---|---|---|
+| \`background\` | \`#070908\` | fundo principal |
+| \`surface\` | \`#131613\` | cartões e superfícies base |
+| \`surfaceElevated\` | \`#1C1E19\` | painéis e menus elevados |
+| \`surfaceRaised\` | \`#25261F\` | superfícies de maior elevação |
+| \`primary\` | \`#F0B83E\` | ação primária, foco e seleção |
+| \`secondary\` | \`#D6A44C\` | realces secundários |
+| \`bronze\` | \`#A97831\` | contornos e detalhes |
+| \`onPrimary\` | \`#201707\` | texto/ícone sobre dourado |
+| \`primaryContainer\` | \`#332714\` | seleção e realce contido |
+| \`textPrimary\` | \`#F1EDE4\` | texto principal |
+| \`textSecondary\` | \`#B9B2A5\` | texto auxiliar |
+| \`outline\` | \`#383327\` | divisores e contornos discretos |
+| \`success\` | \`#79C2A0\` | sucesso/estado conectado |
+| \`warning\` | \`#E4B35A\` | aviso/estado pendente |
+| \`error\` | \`#E38F83\` | erro e ação destrutiva |
 
-**Decisão explícita:** o fundo principal deve ser preto profundo, não cinza ou grafite acinzentado.
+A paleta não deve ser usada de forma literal e indiscriminada. Dourado é cor de ação/ênfase, não cor de todo texto. Verde moderado permanece disponível para estados de sucesso; verde neon deixa de ser a assinatura primária.
 
-Superfícies secundárias podem usar variações muito escuras de preto com nuances verdes sutis para separar camadas, painéis e gavetas. Essas variações não devem fazer a interface parecer predominantemente cinza.
+Contraste, foco, estados desabilitados e legibilidade devem ser verificados na implementação antes de declarar conformidade de acessibilidade.
 
-Os valores exatos de cor, níveis de superfície e contraste serão definidos na P-UI-UX.2.
+## 3. Superfícies e geometria
 
-## 4. Uso do verde e efeitos
+- Preto profundo como fundo dominante; evitar aparência geral cinza.
+- Superfícies em níveis escuros distintos para separar navegação, conteúdo e painéis.
+- Controles com cantos chanfrados discretos, painéis com cortes mais amplos e gaveta com cantos externos suaves.
+- Baseline adaptada do My-CT: cortes de até 6 dp em controles, até 10 dp em painéis e até 12 dp nos cantos externos da gaveta.
+- Alvos de toque de pelo menos 48 dp quando aplicável.
+- Contornos e divisores devem estruturar a tela sem criar ruído.
 
-O verde puxado para neon deve ser uma assinatura visual do aplicativo, aplicado com hierarquia:
-- ações primárias e estados ativos;
-- indicadores de execução e status;
-- realces do editor e console;
-- contornos, divisores ou pequenos elementos gráficos quando agregarem orientação.
+## 4. Tipografia
 
-Evitar aplicar brilho intenso a todos os elementos. Se tudo for destaque, a hierarquia desaparece. Texto longo, código e informação auxiliar devem priorizar legibilidade.
+- Sans-serif do sistema para navegação, rótulos, mensagens e conteúdo geral.
+- Monoespaçada para código, console e valores técnicos.
+- Hierarquia baseada em peso, tamanho e espaçamento; evitar caixa alta excessiva.
+- Não adotar fonte decorativa antes de provar legibilidade e suporte a caracteres.
 
-## 5. Tipografia e linguagem gráfica
+## 5. Movimento e feedback
 
-Direção preliminar:
-- tipografia monoespaçada para código, console e informações técnicas;
-- tipografia de interface legível para navegação, configurações e textos de apoio;
-- detalhes estilizados, linhas, divisores e indicadores inspirados em sistemas digitais.
+- Transições entre destinos: referência de 280 ms, com easing suave.
+- Gavetas: movimento curto e funcional, sem atrasar ações.
+- Editor: não animar texto, cursor, linhas ou viewport por decoração.
+- Haptics opcionais, respeitando preferências do sistema.
+- Não usar chuva permanente de caracteres/código, brilho pulsante ou partículas como fundo.
 
-Famílias tipográficas, pesos, tamanhos, ícones e padrões gráficos serão escolhidos na etapa P-UI-UX.2.
+## 6. Princípio de equilíbrio
 
-## 6. Movimento e animação
+A identidade deve reforçar a natureza técnica do aplicativo sem competir com a tarefa principal. No Editor, o código é protagonista. A interface deve parecer um ambiente de desenvolvimento móvel funcional, não uma demonstração de efeitos visuais.
 
-As transições devem contribuir para a percepção de um ambiente coeso:
-- menu lateral com comportamento inspirado no My-CT;
-- gaveta do console entrando de baixo para cima;
-- gaveta de parâmetros entrando pelo lado direito;
-- feedbacks de execução, salvamento, abertura de painéis e navegação.
+## 7. Decisões pendentes para implementação
 
-Efeitos devem ser rápidos e funcionais, sem atrasar ações ou prejudicar acessibilidade.
+- Ajustes finos dos tokens após teste de contraste no dispositivo.
+- Aplicação detalhada de cores de sintaxe Python no tema TextMate.
+- Densidade final de componentes e dimensões conforme os três destinos.
+- Ajustes de animação após testes com gestos e desempenho.
 
-**Cuidado registrado:** não usar chuva de caracteres/código animada como fundo permanente. Esse recurso pode ser considerado para momentos pontuais, como uma inicialização, desde que não prejudique leitura, desempenho ou tempo de abertura.
-
-## 7. Princípio de equilíbrio
-
-A identidade Matrix é a linguagem visual; a usabilidade continua sendo o critério dominante. A tela do editor deve parecer um ambiente de desenvolvimento real, não uma fantasia de hacker. O código deve permanecer protagonista.
-
-## 8. O que ainda não está decidido
-
-- Paleta hexadecimal definitiva e tokens semânticos.
-- Tipografia final.
-- Aparência e densidade dos painéis.
-- Estilo final dos ícones e botões.
-- Intensidade, duração e easing das animações.
-- Uso de efeitos luminosos por componente.
-- Eventual animação de inicialização.
-- Especificação visual final das três telas.
-
-Essas definições pertencem à P-UI-UX.2 e não devem ser tratadas como aprovadas por este documento.
+Esses refinamentos não alteram a direção visual aprovada; devem ser feitos com evidência de legibilidade e uso real.
