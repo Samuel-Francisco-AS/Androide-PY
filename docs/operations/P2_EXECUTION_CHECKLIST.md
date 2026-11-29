@@ -796,3 +796,17 @@ Sam autorizou retomar somente dois testes físicos pendentes:
 - **P2.2-C — `delete_coordinate_map()`:** excluir um mapa de teste pela API e confirmar que ele não aparece mais em `list_coordinate_maps()` e que `get_coordinate_map()` retorna `MAP_NOT_FOUND`.
 
 Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A P2.2-C permanece aberta até o teste funcional de exclusão; a P2.2-A mantém `type_text()` pendente até sua execução. Nenhum merge em `main` foi autorizado.
+
+
+### Resultado físico complementar — P2.2-A / `type_text()` — 2026-11-29
+
+- **Dispositivo:** Moto G06 / Android 15 (API 35).
+- **Aplicativo de teste:** Google Chrome (`com.android.chrome`). O rótulo de console do script permaneceu como “Abrindo Instagram...”, mas o pacote efetivamente aberto foi o Chrome.
+- **Mapa/ponto:** `teste_type_text` / `campo_de_texto`.
+- **Texto enviado:** `type_text() -> ok`.
+- **Fluxo executado:** abrir Chrome; aguardar 10 s; executar um `tap_point()` no campo de busca previamente mapeado; aguardar 10 s; executar `type_text()`; validar `completed is True` no retorno de cada operação.
+- **Resultado físico — PASS, conforme relato direto de Sam:** Chrome abriu; `tap_point()` atingiu o ponto calibrado e selecionou o campo de busca; `type_text()` inseriu o texto exato informado. O usuário observou o texto no campo e confirmou a conclusão do fluxo.
+- **Adaptação do cenário:** foi utilizado um único `tap_point()`, pois um toque bastava para focar o campo no Chrome. As esperas de 10 s foram adotadas para acomodar o tempo de inicialização/resposta do Moto G06. Isso altera o cenário de teste, não o contrato da API.
+- **Limite da evidência:** o resultado foi confirmado pelo usuário; a saída integral do console não foi anexada ao repositório. A validação comprova o comportamento integrado observado neste campo comum do Chrome, não compatibilidade universal com todos os aplicativos/campos.
+
+**P2.2-A — validação física de `type_text()`: PASS no cenário documentado.** A validação física pendente da P2.2-A foi atendida para o fluxo testado. Não inferir cobertura de campos sensíveis, numéricos, somente leitura ou aplicativos que não exponham `ACTION_SET_TEXT`.
