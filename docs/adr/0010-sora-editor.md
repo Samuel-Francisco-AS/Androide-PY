@@ -1,6 +1,6 @@
 # ADR-0010: Sora Editor como componente de edição de código
 
-- **Status:** Integração implementada na branch `feat/p-ui-ux-implementation`; build, validação física e revisão final de licenciamento pendentes.
+- **Status:** Integração implementada na branch `feat/p-ui-ux-implementation`; testes JVM e build debug aprovados em CI; validação física e revisão final de licenciamento pendentes.
 - **Data:** 2026-11-29
 - **Escopo:** superfície de edição Python da interface Android.
 - **Relacionado:** P-UI-UX.2; [avaliação técnica do Sora](../ui-ux/SORA_EDITOR_EVALUATION.md).

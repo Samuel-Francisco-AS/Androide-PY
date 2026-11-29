@@ -1,6 +1,6 @@
 # P-UI-UX.3 — Relatório de implementação
 
-**Status:** em andamento; implementação integrada em branch, gates de build e validação física ainda abertos.  
+**Status:** em andamento; implementação integrada em branch, testes JVM/build debug aprovados em CI, validação física ainda aberta.  
 **Branch:** `feat/p-ui-ux-implementation`  
 **Base:** `feat/p2-accessibility-automation`  
 **Limite de commits acordado:** 15.  
@@ -34,9 +34,13 @@ A implementação é paralela à P2. Não altera o protocolo de automação, o e
 
 Foi criado o workflow `.github/workflows/android-ui-validation.yml` para executar `testDebugUnitTest` e `assembleDebug` com JDK 17, Python 3.13 e Android SDK 36.
 
-As primeiras execuções falharam durante a preparação do SDK, antes de compilar o aplicativo; o workflow foi corrigido para usar o SDK pré-instalado do runner. A primeira tentativa com o runner corrigido chegou à resolução do Gradle, mas falhou ao resolver o marcador do plugin Kotlin 2.4.21. Essa versão existe no Gradle Plugin Portal; a falha não prova incompatibilidade do código. Uma nova tentativa foi disparada. O resultado final precisa ser registrado após a conclusão da execução.
+As primeiras execuções falharam durante a preparação do SDK, antes de compilar o aplicativo; o workflow foi corrigido para usar o SDK pré-instalado do runner. Uma execução inicial também falhou por dois erros Kotlin identificados e corrigidos (referência LocalContext não utilizada e opt-in da API experimental do ModalBottomSheet).
 
-Nenhum teste ou build deve ser declarado aprovado apenas pela existência do workflow. A evidência será o resultado concluído da execução e seus logs.
+**Resultado aprovado:** workflow run [46229902917](https://github.com/Samuel-Francisco-AS/Androide-PY/actions/runs/46229902917), commit `d8d7d7c`: `testDebugUnitTest` PASS e `assembleDebug` PASS. Isso comprova compilação Kotlin, testes JVM e geração do APK debug.
+
+A execução do commit `0c36125` adiciona upload do artefato `androide-py-debug-apk`; seu resultado ainda deve ser confirmado para disponibilizar o APK pela página de Actions. O resultado aprovado acima permanece evidência válida para o mesmo código-fonte do aplicativo, pois o commit seguinte alterou apenas avisos/documentação e o workflow.
+
+A validação física no Moto G06 não está incluída no CI e continua pendente.
 
 ## 5. Validação física pendente — Moto G06
 

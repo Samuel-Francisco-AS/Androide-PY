@@ -3,7 +3,7 @@
 **Projeto:** Androide-PY  
 **Relacionado a:** P-UI-UX.2 e ADR-0010  
 **Data da avaliação documental:** 2026-11-29  
-**Estado:** integração Sora adicionada na branch P-UI-UX.3; build automatizado e validação física ainda pendentes.
+**Estado:** integração Sora adicionada na branch P-UI-UX.3; testes JVM e build debug aprovados em CI; validação física ainda pendente.
 
 ## 1. Resumo executivo
 
@@ -11,7 +11,7 @@
 
 O principal fundamento é a experiência concreta do My-CT: ele utiliza Sora Editor `0.23.6` com `language-textmate:0.23.6`, incorpora o `CodeEditor` por `AndroidView`, configura gramáticas TextMate e mantém o código-fonte e os avisos de terceiros documentados. Isso reduz a incerteza de integração e fornece um exemplo de ciclo de vida, tema e tratamento de teclado para análise.
 
-A integração foi adicionada apenas na branch isolada P-UI-UX.3. A validação automatizada e física permanece pendente; não declarar a adoção definitiva até todos os critérios críticos serem aprovados.
+A integração foi adicionada apenas na branch isolada P-UI-UX.3. A validação automatizada de JVM/build debug passou; a validação física permanece pendente. Não declarar a adoção definitiva até todos os critérios críticos serem aprovados.
 
 ## 2. Baseline técnico dos projetos
 
