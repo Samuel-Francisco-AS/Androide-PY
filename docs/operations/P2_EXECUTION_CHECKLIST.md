@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01 e B3-PF-02 está aprovada; B3-PF-03 teve aprovação parcial da duplicidade de pontos, permanecendo pendente a colisão de nome de mapa; B3-PF-04 está bloqueado aguardando decisão sobre método seguro de inspeção SQLite sem ADB; B3-PF-05 permanece pendente. A P2.2-B só poderá ser fechada após execução, evidência e aprovação dos cinco testes, além da conferência final dos registros. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
+**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01, B3-PF-02 e B3-PF-03 está aprovada; B3-PF-04 foi explicitamente diferido como dívida técnica futura (prova física de cascata no SQLite real, sem ADB); B3-PF-05 permanece pendente. Para o fechamento operacional atual da P2.2-B, PF-04 fica fora do gate por decisão de Sam, mas deve permanecer rastreado como dívida técnica e não pode ser descrito como aprovado. O fechamento exige PF-01, PF-02, PF-03 e PF-05 aprovados, além da conferência final dos registros. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -748,7 +748,8 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 - [ ] Verificar a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original. (Não reportado como executado nesta sessão.)
 - [x] Consultar o mapa persistido pela API Python e confirmar somente `ponto_a` e `ponto_b`.
 - **Resultado físico parcial — PASS da duplicidade de pontos (2026-11-28, Moto G06 / Android 15/API 35):** Sam confirmou que `PONTO_A` foi rejeitado após `ponto_a`, que `ponto_b` foi aceito e que o mapa persistido continha somente `ponto_a` e `ponto_b`.
-- **Estado do caso composto:** parcial; a colisão de nome de mapa não foi reportada como executada e permanece pendente. Não declarar B3-PF-03 integralmente aprovado até essa verificação.
+- [x] Tentar criar um novo mapa com nome já existente por meio de script; observar que o Overlay não é aberto, o script termina em `failed` e o aviso informa o motivo da falha.
+- **Resultado físico — PASS integral (2026-11-28, Moto G06 / Android 15/API 35):** além da rejeição de `PONTO_A` após `ponto_a`, Sam confirmou que a tentativa de criar um mapa com nome já existente falha antes de abrir o Overlay, encerra o script em `failed` e apresenta aviso pertinente. A consulta do primeiro mapa confirmou somente `ponto_a` e `ponto_b`; nenhuma sobrescrita foi observada.
 - **Regra conferida antes do teste:** `CoordinateCaptureRegistry.addPoint()` aplica `trim()` ao nome e rejeita duplicidade com `equals(..., ignoreCase = true)`. Portanto, nomes de pontos são comparados sem diferenciar maiúsculas/minúsculas e espaços externos são removidos antes da comparação. A API pública documenta `MAP_ALREADY_EXISTS` para nome de mapa já existente, mas não especifica normalização/case; o teste de mapa duplicado deve usar exatamente o mesmo nome, sem inferir comportamento para variações.
 
 ### B3-PF-04 — Exclusão e cascata no SQLite real
@@ -758,8 +759,9 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 - [ ] Excluir o mapa pela API pública `delete_coordinate_map(nome)`.
 - [ ] Confirmar pela API que o mapa não pode mais ser listado nem recuperado.
 - [ ] **Comprovar a cascata no banco SQLite real:** verificar que as linhas filhas dos pontos também foram removidas da base Room/SQLite física, e não apenas ocultadas pela API. Registrar o método de inspeção/verificação e a evidência. A simples ausência do mapa na listagem não basta para provar a FK `ON DELETE CASCADE`.
-- **PASS:** exclusão do pai e remoção efetiva de todos os registros filhos são confirmadas no SQLite real, sem órfãos.
-- **Preparação obrigatória:** método seguro sem ADB ainda não identificado. A inspeção documental confirmou que o banco Room (`androide_py.db`) é privado do app e que a API Python pública não expõe consulta/exportação SQL. Caso bloqueado; não alterar o app nem adicionar instrumentação/ferramentas sem decisão explícita.
+- **Estado: DIFERIDO — dívida técnica futura, por decisão de Sam em 2026-11-28.** A comprovação física da remoção das linhas filhas no SQLite real não será requisito para o fechamento operacional atual da P2.2-B. Não marcar como PASS.
+- Motivo: o banco Room (`androide_py.db`) é privado do app e a API Python não oferece inspeção SQL/exportação; não há método seguro já disponível sem ADB. Sam decidiu não introduzir instrumentação nem alterar o APK para este teste nesta etapa.
+- Retomar futuramente mediante definição/autorização de método seguro sem ADB; a ausência do mapa na API, isoladamente, não comprova a cascata.
 
 ### B3-PF-05 — Execução física de `tap_point`
 
@@ -779,5 +781,5 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 - [ ] Nenhum caso pendente é marcado como PASS por inferência.
 - [ ] Revisão final da matriz B3 e dos riscos/limitações concluída.
 
-**Gate de fechamento:** somente após os cinco casos complementares aprovados e os registros finais conferidos, Sam poderá declarar a P2.2-B encerrada. Até lá, estado: **B3 em validação física complementar; P2.2-B aberta**.
+**Gate de fechamento revisado por decisão de Sam em 2026-11-28:** PF-04 não integra o gate atual e permanece como dívida técnica futura, sem aprovação presumida. A P2.2-B poderá ser encerrada operacionalmente após PF-01, PF-02, PF-03 e PF-05 aprovados e registros finais conferidos; o relatório deverá preservar explicitamente a limitação da cascata no SQLite real. Até lá, estado: **B3 em validação física complementar; P2.2-B aberta**.
 
