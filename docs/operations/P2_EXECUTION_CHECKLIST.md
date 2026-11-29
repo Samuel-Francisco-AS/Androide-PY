@@ -283,8 +283,8 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - [x] Implementar `get_status`, `tap`, `swipe`, `scroll` e `type_text` na Bridge e na fachada Python, mantendo o worker serial existente. Não foi criado worker adicional.
 - [x] Serializar gestos até callback terminal/teardown; não bloquear main thread nem criar executor Python adicional. O coordenador despacha no handler principal e aguarda somente no worker Python.
 - [x] Restringir `type_text()` a campos comuns, focados e que aceitem `ACTION_SET_TEXT`; bloquear campos sensíveis e ambíguos, sem registrar o texto em logs. Consentimento excepcional para escrita sensível fica para fase futura.
-- [ ] Testar argumentos, coordenadas, timeout incluindo fila, serviço não habilitado/desconectado, callback tardio, gesto concorrente, campo sem foco, somente leitura, senha/sensível, Unicode e limitações por aplicativo.
-- [ ] Anunciar no catálogo somente cada operação que já exista e tenha testes correspondentes.
+- [x] Executar cobertura automatizada para argumentos, coordenadas, timeout/fila, estados do serviço, callbacks, gestos e política de texto; testes JVM/Python host e build foram reportados como aprovados. A validação física de `type_text()` permanece adiada e não é considerada PASS.
+- [x] Anunciar no catálogo somente operações implementadas e cobertas pelos testes correspondentes; o catálogo atual contém dez capacidades `screen.*` (conferido em `mobile/capabilities.py`).
 
 #### Registro de implementação P2.2-A — 2026-11-26
 
@@ -299,6 +299,8 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 - Foram adicionados `test_screen_api.py` (9 testes) e `AccessibilityTextInputPolicyTest.kt` (6 testes). **Os testes ainda não foram executados no checkout da branch.** Uma verificação Python isolada da lógica da fachada foi executada separadamente, mas não substitui a suíte oficial do projeto.
 - O catálogo `mobile.capabilities` permanece inalterado e não anuncia nenhuma operação `screen.*` até que os testes correspondentes sejam executados e aprovados.
 - Nenhum build Gradle, APK ou teste Kotlin/JVM foi executado nesta rodada; validação física no Moto G06 permanece pendente.
+
+**Conferência posterior — 2026-11-28:** os testes automatizados JVM/Python host e o build debug da implementação foram reportados como aprovados; o catálogo foi atualizado posteriormente e hoje anuncia dez operações `screen.*`. A validação física da P2.2-A permanece parcial: `type_text()` não foi exercitada fisicamente e continua adiada. As linhas deste registro que descrevem testes/build pendentes representam o estado histórico em 2026-11-26, não o estado atual.
 
 **Commits de implementação publicados:** `8eda85b` (coordenador), `b2aeb3a` (política de digitação), `caa51d9` (fachada Python), `23709f3` (erros), `bb13c92` (gateway), `ca89e4d` (capabilities XML), `0723c00` (operações do serviço), `8ff5321` (Bridge), `b2fd34b` (capacidade da fila), `8cbd418` (testes Python), `b402eff` (testes JVM) e ajustes `7f36551`/`c8cecb5`.
 **Gate P2.2-A:** operações básicas implementadas ponta a ponta, testes JVM/Python aprovados, build debug aprovado e validação física de toque/deslize/rolagem/digitação comum no Moto G06, com limites registrados.
