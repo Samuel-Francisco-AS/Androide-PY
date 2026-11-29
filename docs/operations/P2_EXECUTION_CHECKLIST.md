@@ -748,7 +748,7 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 - [ ] Verificar também a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original.
 - [ ] Consultar os mapas e pontos pela API Python após a tentativa.
 - **PASS:** duplicidades são rejeitadas conforme o contrato, sem sobrescrita, perda ou duplicação de dados; o estado da captura continua consistente.
-- **Preparação:** antes de executar, conferir no contrato se comparação de nomes diferencia maiúsculas/minúsculas e espaços; registrar a regra efetiva no resultado, sem inventá-la.
+- **Regra conferida antes do teste:** `CoordinateCaptureRegistry.addPoint()` aplica `trim()` ao nome e rejeita duplicidade com `equals(..., ignoreCase = true)`. Portanto, nomes de pontos são comparados sem diferenciar maiúsculas/minúsculas e espaços externos são removidos antes da comparação. A API pública documenta `MAP_ALREADY_EXISTS` para nome de mapa já existente, mas não especifica normalização/case; o teste de mapa duplicado deve usar exatamente o mesmo nome, sem inferir comportamento para variações.
 
 ### B3-PF-04 — Exclusão e cascata no SQLite real
 
