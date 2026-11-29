@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -132,23 +133,29 @@ fun MainScreen(application: AndroidePyApplication) {
             }
         }
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize().edgeDrawerGesture(
-                touchSlop = viewConfiguration.touchSlop,
-                onOpen = { scope.launch { drawerState.open() } }
-            )
-        ) {
-            WorkspaceScreen(application = application, editorRequestKey = editorRequestKey)
-            if (settingsVisible) {
-                SettingsDestination(
-                    application = application,
-                    status = accessibilityStatus,
-                    onBack = { settingsVisible = false },
-                    onOpenAccessibility = {
-                        settingsLauncher.launch(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier.fillMaxSize().edgeDrawerGesture(
+                    touchSlop = viewConfiguration.touchSlop,
+                    onOpen = { scope.launch { drawerState.open() } }
                 )
+            ) {
+                WorkspaceScreen(application = application, editorRequestKey = editorRequestKey)
+                if (settingsVisible) {
+                    SettingsDestination(
+                        application = application,
+                        status = accessibilityStatus,
+                        onBack = { settingsVisible = false },
+                        onOpenAccessibility = {
+                            settingsLauncher.launch(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        }
+                    )
+                }
             }
+            TextButton(
+                onClick = { scope.launch { drawerState.open() } },
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 2.dp)
+            ) { Text("☰ Menu", color = MaterialTheme.colorScheme.primary) }
         }
     }
 }
