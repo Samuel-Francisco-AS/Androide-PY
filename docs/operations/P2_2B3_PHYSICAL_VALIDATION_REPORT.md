@@ -392,8 +392,8 @@ O gate operacional da P2.2-B foi atendido em 2026-11-28: B3-PF-01, PF-02, PF-03 
 ## 11. Reconciliação formal do estado — 2026-11-28
 
 - P2.2-B/B3: fechamento operacional confirmado. B3-PF-01, PF-02, PF-03 e PF-05: PASS; PF-04: DIFERIDO, não aprovado, como dívida técnica de comprovação de `ON DELETE CASCADE` no SQLite real.
-- P2.2-C: as operações `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`, reprojeção e validação de contexto estão presentes no código; testes automatizados e build debug foram reportados como aprovados. A evidência física confirma captura/persistência/listagem/consulta, nomes duplicados e `tap_point`.
-- Permanecem sem evidência física registrada: exclusão de mapa pela API e comportamento diante de pacote/orientação/contexto de display divergentes. Por isso, a P2.2-C não é declarada concluída.
+- P2.2-C: as operações `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`, reprojeção e validação de contexto estão presentes no código; testes automatizados e build debug foram reportados como aprovados. A evidência física confirma captura/persistência/listagem/consulta, nomes duplicados, `tap_point` e exclusão funcional por `delete_coordinate_map()` (PASS registrado na seção 12.5).
+- Permanece sem evidência física registrada o comportamento diante de pacote/orientação/contexto de display divergentes; esse item foi deferido como dívida técnica. A exclusão funcional pela API foi validada com PASS, mas não substitui a prova SQLite de B3-PF-04.
 - A pendência B3-PF-04 (verificação SQLite real) é distinta da validação funcional da API `delete_coordinate_map()`; uma não substitui a outra.
 - P2.2-A mantém a limitação física de `type_text()` adiada. Nenhum destes registros autoriza merge em `main`.
 
@@ -451,3 +451,18 @@ Os dois itens acima permanecem não aprovados, sem resultado PASS, e fora do esc
 **Limite da evidência:** não foi anexada a saída integral do console; o registro se baseia no script fornecido e na confirmação explícita do usuário. O PASS cobre o campo comum de busca do Chrome no Moto G06, não todos os aplicativos ou tipos de campo.
 
 **Estado atualizado da bateria:** P2.2-A / `type_text()` — PASS no cenário testado; P2.2-C / `delete_coordinate_map()` — AUTORIZADO, PENDENTE DE EXECUÇÃO. B3-PF-04 (cascata no SQLite real) e divergências de contexto/reprojeção permanecem dívidas técnicas deferidas e não aprovadas.
+
+
+### 12.5 Resultado físico — P2.2-C / `delete_coordinate_map()` — 2026-11-29
+
+**Resultado:** **PASS**, conforme confirmação direta de Sam.
+
+- O script consultou os mapas persistidos e confirmou a existência do mapa escolhido antes de iniciar a exclusão.
+- `delete_coordinate_map()` foi executada e os mapas removidos deixaram de constar no registro/listagem, conforme verificação realizada por Sam.
+- Sam aproveitou a sessão para excluir outros mapas de teste acumulados e confirmou que também foram retirados do registro.
+- O cenário negativo com nome incorreto/inexistente interrompeu a execução corretamente ao não localizar um mapa com o nome selecionado.
+- O resultado comprova a exclusão funcional observável e o tratamento do alvo inexistente no fluxo testado.
+
+**Limite da evidência:** a saída integral do console não foi anexada; o relatório registra o relato explícito do usuário e as verificações que ele informou ter realizado. A exclusão funcional não comprova diretamente `ON DELETE CASCADE` no SQLite real. B3-PF-04 permanece deferido e não aprovado. Divergências de pacote/orientação/contexto e reprojeção também permanecem fora da bateria aprovada.
+
+**Estado da bateria física autorizada:** P2.2-A / `type_text()` — PASS no cenário testado; P2.2-C / `delete_coordinate_map()` — PASS no cenário testado. Dívidas técnicas deferidas permanecem explicitamente não aprovadas.
