@@ -309,7 +309,7 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
 | B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PASS** — 2026-11-28 |
 | B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **DIFERIDO** — dívida técnica futura, fora do gate atual |
-| B3-PF-05 | Execução física de `tap_point` | Toque atinge os alvos nomeados corretos, sem deslocamento inesperado | **PASS** — 2026-11-28 |
+| B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo nomeado correto usando mapa persistido | **PENDENTE** — teste recente foi `screen.tap` |
 
 ### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
 
@@ -361,18 +361,17 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 - Sam decidiu deixar a comprovação física da cascata como dívida técnica para o futuro. Não haverá instrumentação temporária, alteração de código nem novo APK para este teste nesta etapa.
 - A ausência do mapa na API, isoladamente, não comprova a remoção das linhas filhas. A dívida deverá ser retomada futuramente com método seguro e autorizado de inspeção sem ADB.
 
-### 10.5 Resultado físico — B3-PF-05 (2026-11-28)
+### 10.5 Teste físico auxiliar — `screen.tap` no Instagram (2026-11-28)
 
 **Dispositivo:** Moto G06 — Android 15 / API 35  
-**Resultado:** **PASS**, conforme relato direto de Sam.
+**Resultado:** **PASS para `screen.tap`**, conforme relato direto de Sam; **não satisfaz B3-PF-05**.
 
 - O script abriu o Instagram pelo pacote `com.instagram.android`.
-- Após a espera de cinco segundos, o primeiro toque executou a abertura do primeiro Story no ponto calibrado em `x_px = 495`, `y_px = 243`.
-- Após nova espera de cinco segundos, foram executados três toques no ponto calibrado em `x_px = 671`, `y_px = 886`, com intervalos variáveis de 2 a 6 segundos.
-- Sam confirmou que os três toques avançaram os Stories corretamente e que a execução respeitou as coordenadas capturadas.
-- O teste foi realizado sem ADB e sem relato de toque deslocado ou ação incorreta.
+- Após cinco segundos, `tap(495, 243)` abriu o primeiro Story.
+- Após nova espera de cinco segundos, três chamadas de `tap(671, 886)` avançaram os Stories, com intervalos aleatórios de 2 a 6 segundos.
+- Sam confirmou que os toques respeitaram as coordenadas e produziram o comportamento esperado.
 
-**Limite da evidência:** o resultado foi confirmado visualmente por Sam; a saída integral do console e os valores efetivos dos intervalos aleatórios não foram preservados no relatório.
+**Classificação correta:** o teste valida o despacho físico de coordenadas diretas pela operação `mobile.screen.tap()`. Embora as coordenadas tenham sido originalmente capturadas pelo Overlay, o script executado não chamou `tap_point(map_name, point_name)`. Assim, não validou recuperação do mapa persistido nem a validação de contexto própria de `tap_point`. B3-PF-05 permanece pendente; não reclassificar este teste como PASS de PF-05.
 
 ### 10.5 Regras e pré-condições
 
