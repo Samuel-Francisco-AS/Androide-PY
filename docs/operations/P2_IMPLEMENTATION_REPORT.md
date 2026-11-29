@@ -900,3 +900,10 @@ Por decisão de Sam, a próxima bateria física fica restrita a dois casos ainda
 - Validação física de divergências de pacote, orientação e contexto de display, e de reprojeção de coordenadas.
 
 Esses itens continuam não aprovados e não são bloqueadores da bateria autorizada agora. P2.2-A só poderá registrar `type_text()` como validado após execução observada; P2.2-C continua aberta até a exclusão funcional ser validada. Não houve autorização para merge em `main`.
+
+
+## Atualização de validação física — P2.2-A / `type_text()` — 2026-11-29
+
+Sam executou o teste físico no Moto G06 / Android 15 (API 35), utilizando o Google Chrome (`com.android.chrome`). O script abriu o Chrome, aguardou 10 segundos, chamou `tap_point("teste_type_text", "campo_de_texto")`, aguardou mais 10 segundos e executou `type_text("type_text() -> ok")`. O usuário confirmou que o ponto calibrado selecionou o campo de busca e que o texto exato foi inserido. **Resultado físico: PASS para o cenário testado.** O script verificou `completed is True` nos retornos das duas operações. O rótulo textual “Abrindo Instagram...” permaneceu no print, mas não corresponde ao alvo real; o pacote executado foi o Chrome.
+
+A P2.2-A não deve ser descrita como universalmente compatível: o PASS cobre um campo de texto comum no Chrome, no dispositivo e contexto registrados. A validação física de `type_text()` deixa de ser pendência para esse escopo. A P2.2-C permanece aberta até a validação funcional de `delete_coordinate_map()`. As dívidas técnicas deferidas — inspeção da cascata SQLite real e divergências de contexto/reprojeção — continuam fora desta bateria e não são aprovadas por este resultado.
