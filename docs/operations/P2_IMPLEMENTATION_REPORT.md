@@ -5,7 +5,7 @@
 **Base:** `main`  
 **Marco:** P2 — Automação de interfaces Android  
 **Data do registro:** 2026-11-26  
-**Estado (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C implementada, testada automaticamente e compilada; validação física de `delete_coordinate_map()` autorizada e pendente. Divergências de contexto/reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
+**Estado (atualização de escopo em 2026-11-29):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada, testada automaticamente e compilada; validação física de `type_text()` autorizada e pendente. P2.2-B (B1/B2/B3) fechada operacionalmente; `ON DELETE CASCADE` no SQLite real permanece dívida técnica deferida, não aprovada. P2.2-C implementada, testada automaticamente e compilada; validação física funcional de `delete_coordinate_map()` aprovada no cenário documentado. Divergências de contexto/reprojeção permanecem dívida técnica deferida, não aprovada. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch `feat/p2-accessibility-automation`; sem merge em `main`.
 
 ## 1. Objetivo
 
@@ -906,4 +906,11 @@ Esses itens continuam não aprovados e não são bloqueadores da bateria autoriz
 
 Sam executou o teste físico no Moto G06 / Android 15 (API 35), utilizando o Google Chrome (`com.android.chrome`). O script abriu o Chrome, aguardou 10 segundos, chamou `tap_point("teste_type_text", "campo_de_texto")`, aguardou mais 10 segundos e executou `type_text("type_text() -> ok")`. O usuário confirmou que o ponto calibrado selecionou o campo de busca e que o texto exato foi inserido. **Resultado físico: PASS para o cenário testado.** O script verificou `completed is True` nos retornos das duas operações. O rótulo textual “Abrindo Instagram...” permaneceu no print, mas não corresponde ao alvo real; o pacote executado foi o Chrome.
 
-A P2.2-A não deve ser descrita como universalmente compatível: o PASS cobre um campo de texto comum no Chrome, no dispositivo e contexto registrados. A validação física de `type_text()` deixa de ser pendência para esse escopo. A P2.2-C permanece aberta até a validação funcional de `delete_coordinate_map()`. As dívidas técnicas deferidas — inspeção da cascata SQLite real e divergências de contexto/reprojeção — continuam fora desta bateria e não são aprovadas por este resultado.
+A P2.2-A não deve ser descrita como universalmente compatível: o PASS cobre um campo de texto comum no Chrome, no dispositivo e contexto registrados. A validação física de `type_text()` deixa de ser pendência para esse escopo. A validação funcional de `delete_coordinate_map()` foi concluída com PASS no cenário documentado. As dívidas técnicas deferidas — inspeção da cascata SQLite real e divergências de contexto/reprojeção — continuam fora desta bateria e não são aprovadas por este resultado.
+
+
+## Atualização de validação física — P2.2-C / `delete_coordinate_map()` — 2026-11-29
+
+Sam executou o script de validação no ambiente físico e confirmou PASS. Antes da exclusão, o script consultou a listagem e recuperou o mapa pelo nome configurado. A exclusão foi executada pela API pública `delete_coordinate_map()`. Após a operação, Sam conferiu o registro/listagem e confirmou que os mapas excluídos não permaneciam registrados. Também limpou mapas de testes anteriores acumulados. Como teste negativo, forneceu um nome incorreto/inexistente; o script interrompeu a execução corretamente ao não encontrar o mapa selecionado. O resultado confirma o comportamento funcional de exclusão e a proteção contra prosseguir quando o mapa não existe.
+
+**Limite da evidência:** a saída integral do console não foi anexada; este registro se baseia no relato explícito de Sam sobre a execução, a inspeção do registro e o comportamento observado. A validação não comprova diretamente `ON DELETE CASCADE` no SQLite real. B3-PF-04 permanece dívida técnica deferida e não aprovada. As divergências de contexto/reprojeção também permanecem deferidas.
