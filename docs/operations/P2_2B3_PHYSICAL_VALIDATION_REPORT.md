@@ -307,8 +307,8 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 |---|---|---|---|
 | B3-PF-01 | Captura/persistência de múltiplos pontos | Três pontos nomeados recuperados com coordenadas pixel e normalizadas | **PASS** — 2026-11-28 |
 | B3-PF-02 | Desfazer vários pontos | Contador 3 → 2 → 1; somente o primeiro ponto persiste | **PASS** — 2026-11-28 |
-| B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PARCIAL** — duplicidade de ponto PASS; colisão de mapa pendente |
-| B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **BLOQUEADO** — método seguro sem ADB não identificado |
+| B3-PF-03 | Nomes duplicados | Duplicidade de nome de ponto e de mapa é rejeitada conforme contrato, sem sobrescrita ou corrupção | **PASS** — 2026-11-28 |
+| B3-PF-04 | Exclusão/cascata no SQLite real | Excluir mapa remove pai e linhas filhas no SQLite físico; ausência apenas na API não basta | **DIFERIDO** — dívida técnica futura, fora do gate atual |
 | B3-PF-05 | Execução física de `tap_point` | Toque atinge o alvo seguro e nomeado na tela de teste correta | PENDENTE |
 
 ### 10.1 Resultado físico — B3-PF-01 (2026-11-28)
@@ -335,36 +335,41 @@ Por decisão de Sam, foram formalizados cinco testes físicos complementares no 
 
 **Limite da evidência:** a tentativa de Desfazer com zero pontos não foi executada; permanece fora do PASS do critério principal. A saída integral do mapa não foi preservada nesta sessão.
 
-### 10.3 Resultado físico parcial — B3-PF-03 (2026-11-28)
+### 10.3 Resultado físico — B3-PF-03 (2026-11-28)
 
 **Dispositivo:** Moto G06 — Android 15 / API 35  
-**Resultado:** **PASS para duplicidade de nomes de pontos; caso composto ainda parcial.**
+**Resultado:** **PASS integral**, conforme relato direto de Sam.
 
+**Duplicidade de nomes de pontos**
 - Durante uma mesma captura, o sistema rejeitou a tentativa de adicionar `PONTO_A` após o registro de `ponto_a`.
 - A inclusão de `ponto_b` foi aceita.
-- A consulta do mapa persistido retornou somente `ponto_a` e `ponto_b`, confirmando que o ponto duplicado não foi persistido e que os dois pontos válidos permaneceram.
-- O comportamento observado é compatível com a implementação de `CoordinateCaptureRegistry.addPoint()`, que aplica `trim()` e compara nomes com `equals(ignoreCase = true)`.
-- **Não foi reportada nesta sessão a tentativa de criar um segundo mapa com o nome exato de um mapa já existente.** Essa parte permanece pendente; portanto, B3-PF-03 não é declarado integralmente PASS.
+- A consulta do mapa persistido retornou somente `ponto_a` e `ponto_b`; o ponto duplicado não foi persistido.
+- O comportamento é compatível com `CoordinateCaptureRegistry.addPoint()`, que aplica `trim()` e compara nomes com `equals(ignoreCase = true)`.
 
-### 10.4 Investigação de método — B3-PF-04 (2026-11-28)
+**Colisão de nome de mapa**
+- Sam executou no APK um script que tentou criar um novo mapa usando um nome já existente.
+- A tentativa falhou antes de abrir o Overlay; o script terminou no estado `failed` e apresentou aviso pertinente informando o motivo.
+- Não foi observada sobrescrita do mapa anterior.
+- As duas verificações — duplicidade de ponto e colisão de mapa — foram aprovadas. O caso composto B3-PF-03 está integralmente PASS.
 
-**Resultado da preparação:** **BLOQUEADO**, sem execução destrutiva.
+### 10.4 B3-PF-04 — Exclusão/cascata no SQLite real: dívida técnica diferida (2026-11-28)
 
-- A implementação de `AppDatabase` confirma Room com banco `androide_py.db`, criado com `context.applicationContext`, portanto armazenado no espaço privado do aplicativo. O banco contém as entidades de mapa e pontos; a relação com exclusão em cascata está declarada na implementação/documentação.
-- O contrato público Python documenta somente operações de alto nível (`list_coordinate_maps`, `get_coordinate_map` e `delete_coordinate_map`); não oferece consulta SQL, exportação do arquivo do banco nem leitura direta das tabelas.
-- A inspeção realizada não identificou um mecanismo já disponível e documentado para extrair/inspecionar o SQLite físico sem ADB. A ausência de um mapa na API não comprova a remoção das linhas filhas.
-- Não foi criado mapa de teste, não foi executada exclusão e nenhum dado foi alterado nesta etapa.
-- **Decisão necessária:** escolher se autoriza uma solução temporária e controlada de inspeção no próprio app (o que exigiria alteração de código, novo APK e avaliação do risco de instalação/migração Room), ou se prefere manter PF-04 bloqueado/adiar a prova física. Nenhuma alteração será feita sem autorização explícita.
+**Estado:** **DIFERIDO**, por decisão explícita de Sam; não é PASS e não integra o gate operacional atual da P2.2-B.
+
+- A implementação de `AppDatabase` confirma Room com banco `androide_py.db`, armazenado no espaço privado do aplicativo. A relação de mapa/pontos declara exclusão em cascata.
+- A API Python pública não oferece consulta SQL, exportação do banco nem leitura direta das tabelas. Não foi identificado mecanismo já disponível para inspecionar o SQLite físico sem ADB.
+- Sam decidiu deixar a comprovação física da cascata como dívida técnica para o futuro. Não haverá instrumentação temporária, alteração de código nem novo APK para este teste nesta etapa.
+- A ausência do mapa na API, isoladamente, não comprova a remoção das linhas filhas. A dívida deverá ser retomada futuramente com método seguro e autorizado de inspeção sem ADB.
 
 ### 10.5 Regras e pré-condições
 
 - Executar um caso por vez, registrar evidência e interromper diante de comportamento inesperado, perda de conexão, overlay preso, falha de persistência ou ação em alvo incorreto.
-- Não usar ADB. Para B3-PF-04, definir previamente um método seguro sem ADB para comprovar a remoção das linhas filhas no SQLite real. Se isso exigir instrumentação ou mudança de código não existente, interromper e solicitar decisão antes de implementá-la.
+- Não usar ADB. B3-PF-04 está diferido como dívida técnica futura e não deve ser executado nesta etapa; qualquer retomada exige método seguro sem ADB e autorização explícita.
 - Antes de qualquer instalação que possa acionar a migração destrutiva Room schema 2 → 3, comunicar novamente o risco de perda do banco local e confirmar a autorização para a instalação específica.
 - Em B3-PF-03, conferir no contrato a regra de normalização/case dos nomes antes de executar; registrar o comportamento real, sem assumir sensibilidade ou insensibilidade a maiúsculas/minúsculas.
 - Em B3-PF-05, usar apenas aplicativo/tela de teste controlada e alvo inofensivo, mantendo o contexto de display da calibração. Não usar botões destrutivos, pagamentos ou ações irreversíveis.
 
 ### 10.6 Critério de fechamento
 
-B3-PF-01 a B3-PF-05 devem ser executados e aprovados individualmente, com evidências registradas. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado. A P2.2-B permanece **ABERTA** até a aprovação dos cinco testes, a conferência da matriz completa e o registro final de encerramento por Sam.
+Por decisão de Sam em 2026-11-28, B3-PF-04 foi formalmente diferido como dívida técnica futura e fica fora do gate operacional atual; permanece não aprovado. A P2.2-B poderá ser encerrada após aprovação de B3-PF-01, PF-02, PF-03 e PF-05, conferência da matriz aplicável e registro final. A limitação da prova física de `ON DELETE CASCADE` no SQLite real deverá permanecer explícita no relatório. O Teste 2/15 original permanece FAIL histórico e seu reteste posterior PASS continua separado. Nenhum teste não executado será marcado como aprovado.
 
