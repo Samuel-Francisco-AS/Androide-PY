@@ -5,7 +5,7 @@
 **Base:** `main`  
 **Marco:** P2 — Automação de interfaces Android  
 **Data do registro:** 2026-11-26  
-**Estado:** P2.0.1–P2.0.10 concluídas documentalmente. P2.1-A/B/C concluídas no escopo acordado, incluindo testes JVM/Python host, build debug e validação física de autorização/reinicialização normal no Moto G06. **P2.2-A:** implementação, testes automatizados/build e validação física parcial concluídos no escopo registrado, com `type_text()` adiado. **P2.2-B:** B1 concluída em 2026-11-28 no escopo de implementação, revisão estática, testes JVM e build debug; B2 também concluída no escopo de implementação, revisão estática, 63 testes JVM (16 específicos B2) e build debug, com evidências locais de Sam em 2026-11-28. B3 teve implementação, testes automatizados JVM/Python e build debug aprovados; a validação física integrada foi iniciada e está bloqueada após 1 PASS e 1 FAIL nos testes 1–2/15. A causa raiz do FAIL ainda está em investigação. A validação integrada da FK/cascata em SQLite real permanece pendente. O relatório físico está em P2_2B3_PHYSICAL_VALIDATION_REPORT.md.
+**Estado (conferência formal em 2026-11-28):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main.
 
 ## 1. Objetivo
 
@@ -872,3 +872,17 @@ Sam sincronizou a branch `feat/p2-accessibility-automation` do commit `163b890` 
 - **Artefato:** o comando inclui `assembleDebug`; não foram fornecidos hash nem tamanho do APK nesta execução.
 
 Os resultados comprovam testes automatizados e build no Fedora, mas não instalação ou execução no Moto G06, criação do documento MediaStore, gravação durante overlay nem recuperação após reboot. A validação física do módulo de diagnóstico permanece pendente. A falha física B3 registrada em 3.24 continua aberta e os testes físicos 3–15 permanecem bloqueados até correção e reteste controlado. Evidências completas em [P2_DIAGNOSTICS_VALIDATION_REPORT.md](P2_DIAGNOSTICS_VALIDATION_REPORT.md).
+
+---
+
+## Conferência documental formal — estado da P2.2 em 2026-11-28
+
+- **P2.2-A:** implementação, testes automatizados/build e validação física parcial registrados. `type_text()` continua sem validação física.
+- **P2.2-B:** B1/B2/B3 fechadas operacionalmente. B3-PF-01, PF-02, PF-03 e PF-05 foram aprovados no Moto G06; PF-04 foi diferido e não é PASS. O Teste 2/15 original permanece FAIL histórico, com reteste posterior PASS separado.
+- **P2.2-C:** API/Bridge/Room, gerenciamento de mapas e `tap_point` implementados. Testes JVM/Python host e build debug aprovados conforme relato de Sam; a suíte Python host B3 registrou 28/28 PASS. A validação física comprova captura/persistência/listagem/consulta, múltiplos pontos, rejeição de nomes duplicados e `tap_point`. Não há evidência física registrada para exclusão de mapa nem para rejeição de contexto divergente. P2.2-C permanece aberta.
+- **Catálogo:** `mobile.capabilities` anuncia dez operações `screen.*`. Isso representa implementação disponível, não garantia de autorização/conexão nem suporte universal por aplicativo.
+- **P2.3, P2.4 e P2.5:** permanecem pendentes/não iniciadas. P2.5 é a integração e validação final, não deve ser confundida com os testes de B3.
+
+Dívidas preservadas: (1) B3-PF-04 — prova de cascata no SQLite real, diferida e não aprovada; (2) validação física de `delete_coordinate_map()` e de divergências de contexto/reprojeção na P2.2-C; (3) validação física de `type_text()` na P2.2-A. O fechamento de P2.2-B não autoriza merge em `main` nem declara toda a P2 concluída.
+
+Esta seção prevalece sobre registros anteriores deste relatório que descrevem B3 como bloqueada antes do reteste e da bateria física complementar; tais registros são mantidos como histórico cronológico.
