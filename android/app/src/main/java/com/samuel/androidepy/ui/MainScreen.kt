@@ -802,7 +802,7 @@ private fun ScriptEditorScreen(
                                 Text("Salva em ${version.createdAtEpochMs}", style = MaterialTheme.typography.bodySmall)
                                 Text(version.sourceCode.lineSequence().take(2).joinToString(" ").take(120),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(onClick = {
+                                TextButton(enabled = !dirty, onClick = {
                                     scope.launch {
                                         try {
                                             val restored = withContext(Dispatchers.IO) {

@@ -8,6 +8,7 @@ import io.github.rosemoe.sora.langs.textmate.registry.model.ThemeModel
 import io.github.rosemoe.sora.langs.textmate.registry.provider.AssetsFileResolver
 import org.eclipse.tm4e.core.registry.IThemeSource
 
+/** Adapted from My-CT IdeLanguages.kt (Apache-2.0); modified for Python-only loading and the Androide PY theme. */
 internal object SoraPythonLanguages {
     @Volatile private var loaded = false
 

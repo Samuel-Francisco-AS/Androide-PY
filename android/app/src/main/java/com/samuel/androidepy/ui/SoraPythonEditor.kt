@@ -2,6 +2,9 @@ package com.samuel.androidepy.ui
 
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.rosemoe.sora.event.ContentChangeEvent
@@ -74,13 +78,18 @@ fun SoraPythonEditor(
             onRelease = { editor -> editor.release() },
             modifier = modifier
         )
-        loadError != null -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        loadError != null -> Column(modifier = modifier.padding(8.dp)) {
             Text(
-                "Editor Sora indisponível; usando editor de compatibilidade.\n$loadError",
+                "Editor Sora indisponível; usando editor de compatibilidade. $loadError",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error
             )
-            PythonCodeEditor(sourceCode, onSourceCodeChange, modifier = Modifier.fillMaxSize(), enabled = enabled)
+            PythonCodeEditor(
+                sourceCode,
+                onSourceCodeChange,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                enabled = enabled
+            )
         }
         else -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
