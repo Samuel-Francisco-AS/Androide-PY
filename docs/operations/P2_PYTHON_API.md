@@ -1,6 +1,6 @@
 # P2.0.7 — Contrato público da API Python `mobile.screen`
 
-**Estado:** contrato público v1 parcialmente implementado para `get_status`, `tap`, `type_text`, `swipe` e `scroll`. B3 está implementando as operações de mapas. Em 2026-11-28, Sam autorizou substituir o retorno síncrono de `capture_coordinates()` por um handle assíncrono, para que a chamada de início não retenha o worker serial Python durante a seleção. Nenhuma capacidade nova será anunciada antes dos testes correspondentes. A validação física de `type_text()` permanece adiada.
+**Estado (conferência em 2026-11-28):** API v1 implementada na branch para `get_status`, `tap`, `type_text`, `swipe`, `scroll`, captura assíncrona por `CaptureHandle`, listagem/consulta/exclusão de mapas e `tap_point`. O catálogo anuncia as dez capacidades `screen.*` implementadas. Testes JVM/Python host e build debug foram reportados como aprovados; suíte Python host B3: 28/28 PASS. Validação física da P2.2-B aprovada no escopo registrado, incluindo captura múltipla e `tap_point`; P2.2-C ainda tem validação física parcial, com exclusão de mapa e divergências de contexto/reprojeção pendentes. `type_text()` continua sem validação física. Não houve merge em `main`.
 **Branch:** `feat/p2-accessibility-automation`  
 **Data:** 2026-11-25  
 **Dependência:** `P2_ASYNC_PROTOCOL.md` (protocolo interno v1).
@@ -220,12 +220,12 @@ A revisão de privacidade P2.0.8 e os ADRs-0008/0009 foram concluídos e aceitos
 
 ## 9. Verificação e estado
 
-- Revisão estática do contrato contra `mobile/__init__.py`, `device.py`, `apps.py`, `capabilities.py`, `runner.py`, testes Python, `AndroidBridgeAdapter`, `ScriptExecutor` e protocolo P2.0.6.
-- P2.2-A adicionou o módulo `mobile.screen`, o método JSON operacional da Bridge, o coordenador/fila nativa e as ações do serviço. A suíte JVM da branch e o build debug foram aprovados em 2026-11-28; a validação física parcial e o adiamento de `type_text()` permanecem conforme relatório. B2 não adiciona API Python pública.
-- A fachada pública existe na branch, mas o catálogo continua anunciando somente `device.get_info` e `apps.launch`; nenhuma capacidade `screen.*` foi habilitada antes da execução/aprovação dos testes correspondentes. A mudança para handle assíncrono foi autorizada por Sam em 2026-11-28 e está em implementação B3.
-- P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. Evidências P2.1-C: testes JVM, Python host 13/13 PASS, build debug PASS; habilitação/revogação e reinicialização normal PASS no Moto G06/Android 15 (API 35). Force stop caracterizado como comportamento do Android.
-- P2.2 aprovada em três subetapas (núcleo de interação; captura/persistência de mapas; reutilização/validação integrada), ainda não iniciada na data desta atualização.
-
+- A API pública `mobile.screen` está implementada na branch, incluindo interação geométrica, captura assíncrona por `CaptureHandle`, gerenciamento de mapas e `tap_point`.
+- O catálogo `mobile.capabilities` anuncia dez operações `screen.*`: `get_status`, `tap`, `type_text`, `swipe`, `scroll`, `capture_coordinates`, `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`. A disponibilidade em runtime depende da autorização/conexão do AccessibilityService e das limitações do aplicativo Android de destino.
+- Verificação automatizada B3 reportada por Sam em 2026-11-28: testes Python host — 28/28 PASS; `:app:testDebugUnitTest` — `BUILD SUCCESSFUL` (sem total de testes preservado nesta evidência); `:app:assembleDebug` — `BUILD SUCCESSFUL`.
+- Validação física registrada: overlay/timer/cancelamento/adição/desfazer/conclusão; persistência e recuperação de mapas; múltiplos pontos; rejeição de nomes duplicados e colisão de nome de mapa; execução de `tap_point` com pontos persistidos. Ver `P2_2B3_PHYSICAL_VALIDATION_REPORT.md`.
+- Limites ainda abertos: `type_text()` não possui validação física; exclusão de mapa e rejeição física de pacote/orientação/contexto divergentes ainda não têm evidência registrada. A prova de `ON DELETE CASCADE` no SQLite real foi diferida como dívida técnica, não aprovada.
+- P2.2-B está fechada operacionalmente. P2.2-C tem implementação e verificação automatizada/build concluídas, mas validação física parcial. P2.3 e P2.4 definirão as capacidades de consulta e identificação semântica; não fazem parte desta API v1.
 
 ## 6. Diagnóstico persistente — `mobile.diagnostics`
 
