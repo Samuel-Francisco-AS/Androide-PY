@@ -795,7 +795,7 @@ Sam autorizou retomar somente dois testes físicos pendentes:
 - **P2.2-A — `type_text()`:** testar no Instagram, após dois `tap_point()` em pontos diferentes, com texto de teste fornecido no argumento pelo usuário. A operação substitui o conteúdo do campo focado; não é teste de anexar texto.
 - **P2.2-C — `delete_coordinate_map()`:** excluir um mapa de teste pela API e confirmar que ele não aparece mais em `list_coordinate_maps()` e que `get_coordinate_map()` retorna `MAP_NOT_FOUND`.
 
-Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A P2.2-C permanece aberta até o teste funcional de exclusão; a P2.2-A mantém `type_text()` pendente até sua execução. Nenhum merge em `main` foi autorizado.
+Permanecem formalmente deferidos, fora da bateria atual: (1) B3-PF-04, comprovação física de `ON DELETE CASCADE` no SQLite real; (2) testes de divergência de pacote, orientação e contexto de display, bem como reprojeção. Nenhum desses itens está aprovado ou deve ser marcado PASS por inferência. A P2.2-C permanece aberta até o teste funcional de exclusão; a P2.2-A: `type_text()` recebeu PASS físico no Chrome/Moto G06 para o cenário documentado na seção “Resultado físico complementar — P2.2-A / `type_text()`”. Nenhum merge em `main` foi autorizado.
 
 
 ### Resultado físico complementar — P2.2-A / `type_text()` — 2026-11-29
