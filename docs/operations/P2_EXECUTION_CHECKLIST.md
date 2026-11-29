@@ -7,7 +7,7 @@
 **Data de abertura:** 2026-11-25  
 **Responsável pela implementação remota:** assistente, via integração GitHub  
 **Responsável por builds e validação física:** Sam, no Fedora e no Moto G06  
-**Estado geral:** P2.0 documental e P2.1-A/B/C concluídas no escopo acordado. P2.2-A fechada administrativamente com ressalvas; P2.2-B1/B2 concluídas nos escopos registrados. B3 tem implementação, testes automatizados JVM/Python e build debug aprovados. Na validação física integrada, Teste 1/15 PASS; Teste 2/15 original FAIL, com reteste posterior PASS nos comportamentos documentados na seção 3.25. A bateria física complementar B3-PF-01, B3-PF-02, B3-PF-03 e B3-PF-05 está aprovada. B3-PF-04 foi explicitamente diferido como dívida técnica futura (prova física de cascata no SQLite real, sem ADB), permanece não aprovado e fica fora do gate operacional por decisão de Sam. O gate operacional da P2.2-B foi atendido e seu fechamento está registrado abaixo; a dívida PF-04 permanece rastreada e não foi convertida em PASS. O relatório detalhado está em [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md). Branch de trabalho: `feat/p2-accessibility-automation`; nenhum merge em `main` autorizado.
+**Estado geral (conferência formal em 2026-11-28):** P2.0 e P2.1-A/B/C concluídas. P2.2-A implementada e verificada por testes/build, com validação física parcial; type_text() permanece sem validação física. P2.2-B (B1/B2/B3) fechada operacionalmente após testes automatizados, build e bateria física complementar; a comprovação de ON DELETE CASCADE no SQLite real foi diferida como dívida técnica, não aprovada. P2.2-C tem implementação, testes automatizados/build e validação física parcial; permanece aberta até comprovar fisicamente exclusão de mapa e divergências de contexto/reprojeção. P2.3, P2.4 e P2.5 ainda não iniciadas. Trabalho na branch feat/p2-accessibility-automation; sem merge em main. Relatório físico: [P2_2B3_PHYSICAL_VALIDATION_REPORT.md](P2_2B3_PHYSICAL_VALIDATION_REPORT.md).
 
 > Este checklist é a fonte operacional de verdade da P2. Publicar documentação ou código não equivale a executar testes, compilar o APK ou validar o comportamento no Moto G06. Marcar cada item somente após conferir evidências concretas.
 
@@ -305,25 +305,25 @@ A execução foi simplificada, por decisão de Sam em 25/11/2026, para **três s
 
 ### P2.2-B — Captura e persistência dos mapas
 
-- [ ] Implementar timer configurável, captura imediata e cancelamento da sessão.
-- [ ] Implementar overlay visível `TYPE_ACCESSIBILITY_OVERLAY`, controlado pelo serviço conectado, com seleção, nomeação, correção/refazer ponto, conclusão e cancelamento de múltiplos pontos.
-- [ ] Garantir remoção do overlay em conclusão, cancelamento, timeout, interrupção, desconexão e teardown; nenhum mapa parcial pode ser persistido.
-- [ ] Definir modelo mínimo versionado: nome/ID, data, dimensões, densidade/orientação/insets necessários, pacote em primeiro plano quando disponível e pontos nomeados em pixels/normalizados.
-- [ ] Persistir por Room/DAO/repositório Kotlin; Python recebe somente DTOs serializáveis. Não criar banco separado nem exportar mapas automaticamente.
-- [ ] Aplicar a decisão de dados descartáveis conforme ADR-0007: não implementar migração de preservação se fallback destrutivo for mais simples e confiável. Antes do primeiro APK com alteração de schema, avisar que scripts, versões e execuções locais podem ser apagados.
-- [ ] Testar modelo, validação, transações, nomes duplicados, captura parcial/cancelamento, timeout, teardown e persistência após reabertura.
+- [x] Implementar timer configurável, captura imediata e cancelamento da sessão.
+- [x] Implementar overlay visível `TYPE_ACCESSIBILITY_OVERLAY`, controlado pelo serviço conectado, com seleção, nomeação, correção/refazer ponto, conclusão e cancelamento de múltiplos pontos.
+- [x] Garantir remoção do overlay em conclusão, cancelamento, timeout, interrupção, desconexão e teardown; nenhum mapa parcial pode ser persistido, conforme testes automatizados e reteste físico documentado.
+- [x] Definir modelo mínimo versionado: nome/ID, data, dimensões, densidade/orientação/insets necessários, pacote em primeiro plano quando disponível e pontos nomeados em pixels/normalizados.
+- [x] Persistir por Room/DAO/repositório Kotlin; Python recebe somente DTOs serializáveis. Não criar banco separado nem exportar mapas automaticamente.
+- [x] Aplicar a decisão de dados descartáveis conforme ADR-0007: fallback destrutivo mantido; risco de perda local comunicado antes da instalação e autorização explícita registrada.
+- [x] Testar modelo, validação, transações do repositório, nomes duplicados, captura parcial/cancelamento, timeout, teardown e persistência após reabertura, nos limites de cobertura descritos nos registros B1/B2/B3.
 
-**Gate P2.2-B:** overlay e captura múltipla funcionam no Moto G06; cancelamento/erros não deixam overlay ou dados parciais; persistência local é testada; impacto destrutivo do schema foi comunicado.
+**Gate P2.2-B:** **FECHADO operacionalmente em 2026-11-28.** B1/B2: testes JVM e build; B3: testes JVM/Python, build e bateria física complementar aprovada. Limitação explícita: B3-PF-04 — prova de exclusão em cascata no SQLite real — diferida, não aprovada e rastreada como dívida técnica futura.
 
 ### P2.2-C — Reutilização e validação integrada
 
-- [ ] Implementar `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point`.
-- [ ] Reprojetar coordenadas normalizadas para o display atual e validar pacote/orientação/contexto quando disponível; divergências produzem erro estável.
-- [ ] Testar mapas/pontos inexistentes, nomes, exclusão, resolução diferente, rotação, pacote divergente e mudanças de layout.
-- [ ] Executar suíte JVM/host Python, build APK e roteiro físico completo no Moto G06; separar resultados automatizados, build e validação física.
-- [ ] Atualizar relatório, checklist, arquitetura e roadmap com commits/evidências; revisar diff antes de propor qualquer integração.
+- [x] Implementar `list_coordinate_maps`, `get_coordinate_map`, `delete_coordinate_map` e `tap_point` na API Python/Bridge/Room. A existência das operações e o fluxo de reutilização estão no código da branch; a validação física de exclusão ainda não foi registrada.
+- [x] Implementar reprojeção das coordenadas normalizadas para o display atual e validação de pacote/orientação/contexto, com erro estável para divergências. Revisão estática do código concluída; a rejeição física de contextos divergentes permanece sem evidência.
+- [x] Executar testes JVM e host Python, além do build debug. Em 2026-11-28, Sam reportou `:app:testDebugUnitTest` com `BUILD SUCCESSFUL`; suíte Python host B3: 28/28 PASS; `:app:assembleDebug`: `BUILD SUCCESSFUL`. A contagem total de testes JVM não foi preservada no registro desta execução e não é inferida.
+- [ ] Completar validação física no Moto G06 para exclusão de mapa e divergências de contexto/reprojeção. Já há evidência física de captura, persistência, listagem/consulta, nomes duplicados e execução de `tap_point`; ver relatório B3. A comprovação SQLite de FK/cascata é dívida técnica separada e diferida.
+- [x] Atualizar relatório, checklist, arquitetura e roadmap com evidências e limitações, sem propor integração em `main`.
 
-**Gate P2.2-C:** API completa de mapas e reutilização validada ponta a ponta, com limitações documentadas. P2.2 somente poderá ser marcada concluída após evidências de cada subetapa.
+**Estado P2.2-C:** implementação e verificação automatizada/build concluídas; validação física parcial. **Etapa permanece aberta** até os testes físicos pendentes acima serem executados ou explicitamente adiados por decisão de Sam. Isso não reabre o gate operacional da P2.2-B.
 
 **Restrições transversais:** não criar outro worker Python ou banco; não bloquear a main thread; não solicitar `SYSTEM_ALERT_WINDOW`; screenshots, OCR, monitoramento contínuo e leitura semântica ampla permanecem fora da P2.2.
 
@@ -745,7 +745,7 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 - [x] Em um mesmo mapa, tentar adicionar dois pontos com nomes equivalentes após normalização/case (`ponto_a` e `PONTO_A`).
 - [x] Confirmar que a segunda inclusão foi rejeitada e que o primeiro ponto permaneceu intacto.
-- [ ] Verificar a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original. (Não reportado como executado nesta sessão.)
+- [x] Verificar a tentativa de criar outro mapa com nome já existente, sem sobrescrever nem alterar o mapa original. (Executado posteriormente; resultado PASS integral registrado abaixo.)
 - [x] Consultar o mapa persistido pela API Python e confirmar somente `ponto_a` e `ponto_b`.
 - **Resultado físico parcial — PASS da duplicidade de pontos (2026-11-28, Moto G06 / Android 15/API 35):** Sam confirmou que `PONTO_A` foi rejeitado após `ponto_a`, que `ponto_b` foi aceito e que o mapa persistido continha somente `ponto_a` e `ponto_b`.
 - [x] Tentar criar um novo mapa com nome já existente por meio de script; observar que o Overlay não é aberto, o script termina em `failed` e o aviso informa o motivo da falha.
