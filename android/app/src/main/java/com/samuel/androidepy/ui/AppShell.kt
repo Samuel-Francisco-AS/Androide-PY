@@ -15,11 +15,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -67,10 +74,16 @@ fun MainScreen(application: AndroidePyApplication) {
     }
 
     ModalNavigationDrawer(
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(
+            WindowInsets.systemBars.union(WindowInsets.displayCutout).union(WindowInsets.ime)
+        ),
         drawerState = drawerState,
-        gesturesEnabled = false,
+        gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             ModalDrawerSheet(
+                modifier = Modifier.widthIn(max = 300.dp).fillMaxSize(),
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                drawerShape = AndroidePyGeometry.Drawer,
                 drawerContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 drawerContentColor = MaterialTheme.colorScheme.onSurface
             ) {
@@ -109,7 +122,7 @@ fun MainScreen(application: AndroidePyApplication) {
                         }
                     )
                     Spacer(Modifier.weight(1f))
-                    Divider(color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Text(
                         when (accessibilityStatus) {
                             AccessibilityStatus.CONNECTED -> "● Serviço conectado"
@@ -146,7 +159,7 @@ fun MainScreen(application: AndroidePyApplication) {
             }
             TextButton(
                 onClick = { scope.launch { drawerState.open() } },
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 2.dp)
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 8.dp)
             ) { Text("☰ Menu", color = MaterialTheme.colorScheme.primary) }
         }
     }
@@ -178,7 +191,7 @@ private fun SettingsDestination(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 54.dp, bottom = 20.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 54.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) { Text("‹ Voltar") }
                 Spacer(Modifier.weight(1f))

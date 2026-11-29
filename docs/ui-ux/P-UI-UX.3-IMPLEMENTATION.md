@@ -68,3 +68,13 @@ P-UI-UX.3 **não está encerrada**. Não abrir merge para `main` nem declarar o 
 - documentação e evidências atualizadas.
 
 A implementação deve permanecer dentro do limite máximo de 15 commits. O limite não é motivo para pular correções; agrupar ajustes coerentes em poucos commits.
+
+
+## 8. Refinamento visual e ergonômico 01 — 2026-11-29
+
+O registro detalhado desta rodada está em [P-UI-UX.3 — Refinamento 01](P-UI-UX.3-REFINEMENT-01.md). Código e documentação publicados; build local e validação física após as alterações ainda não executados. A P-UI-UX.3 permanece em andamento.
+
+
+### Correção pós-validação visual — barras do sistema e cabeçalho
+
+A primeira instalação do refinamento revelou uma regressão: as barras de status/navegação apareciam claras e o botão Menu sobrepunha o cabeçalho do Editor. A causa foi a adoção incompleta do tratamento edge-to-edge do My-CT: faltaram estilos explícitos transparentes/escuros para as barras, uma Surface raiz e a reserva vertical do botão Menu. A correção foi incorporada ao mesmo commit da rodada para manter o limite de 15 commits. Build e validação física desta correção permanecem pendentes.

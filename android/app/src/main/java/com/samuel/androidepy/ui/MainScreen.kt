@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -386,7 +388,7 @@ private fun LibraryScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 54.dp, bottom = 18.dp),
+        modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 54.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Androide PY", style = MaterialTheme.typography.headlineLarge)
@@ -417,7 +419,10 @@ private fun LibraryScreen(
             ) {
                 items(filtered, key = { it.id }) { script ->
                     var menuExpanded by remember(script.id) { mutableStateOf(false) }
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Card(modifier = Modifier.fillMaxWidth(), shape = AndroidePyGeometry.Panel,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -575,7 +580,7 @@ private fun ScriptEditorScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 54.dp, bottom = 10.dp),
+        modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 54.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
