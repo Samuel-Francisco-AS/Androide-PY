@@ -774,12 +774,12 @@ Sam definiu esta bateria como o conjunto final de verificações físicas espec�
 
 ### Critérios de encerramento da P2.2-B
 
-- [x] B3-PF-01, B3-PF-02 e B3-PF-03 aprovados; B3-PF-04 formalmente diferido como dívida técnica futura, fora do gate atual; B3-PF-05 pendente.
-- [ ] B3-PF-05 aprovado e evidências/resultados registrados no relatório físico.
+- [x] B3-PF-01, B3-PF-02, B3-PF-03 e B3-PF-05 aprovados; B3-PF-04 formalmente diferido como dívida técnica futura, fora do gate atual.
+- [x] B3-PF-05 aprovado e evidências/resultados registrados no relatório físico.
 - [ ] Testes automatizados/build já aprovados permanecem associados ao HEAD efetivamente validado; qualquer mudança de código posterior exige nova verificação aplicável.
 - [ ] Histórico do Teste 2/15 original FAIL preservado, com o reteste posterior PASS documentado separadamente.
 - [ ] Nenhum caso pendente é marcado como PASS por inferência.
 - [ ] Revisão final da matriz B3 e dos riscos/limitações concluída.
 
-**Gate de fechamento revisado por decisão de Sam em 2026-11-28:** PF-04 não integra o gate atual e permanece como dívida técnica futura, sem aprovação presumida. A P2.2-B poderá ser encerrada operacionalmente após PF-01, PF-02, PF-03 e PF-05 aprovados e registros finais conferidos; o relatório deverá preservar explicitamente a limitação da cascata no SQLite real. Até lá, estado: **B3 em validação física complementar; P2.2-B aberta**.
+**Gate de fechamento revisado por decisão de Sam em 2026-11-28:** PF-04 não integra o gate atual e permanece como dívida técnica futura, sem aprovação presumida. A P2.2-B poderá ser encerrada operacionalmente após PF-01, PF-02, PF-03 e PF-05 aprovados e registros finais conferidos; o relatório deverá preservar explicitamente a limitação da cascata no SQLite real. Com PF-05 aprovado e os resultados registrados, a bateria física complementar exigida pelo gate operacional está concluída. A dívida técnica PF-04 permanece aberta e explicitamente fora do gate. A conferência final da matriz e dos registros ainda deve ser realizada antes do encerramento administrativo da P2.2-B.
 
