@@ -1,6 +1,6 @@
 # P2.0.7 — Contrato público da API Python `mobile.screen`
 
-**Estado (atualização de escopo em 2026-11-29):** API v1 implementada na branch; catálogo com dez capacidades `screen.*`. Testes JVM/Python host e build debug foram reportados como aprovados; suíte Python host B3: 28/28 PASS. Validação física da P2.2-B aprovada no escopo registrado. Próxima bateria autorizada: validação de `type_text()` e exclusão funcional por `delete_coordinate_map()`, ambas ainda pendentes. Prova de `ON DELETE CASCADE` no SQLite real e divergências de contexto/reprojeção estão deferidas como dívidas técnicas, não aprovadas. Não houve merge em `main`.
+**Estado (atualização em 2026-11-29):** API v1 implementada na branch; catálogo com dez capacidades `screen.*`. Testes JVM/Python host e build debug foram reportados como aprovados; suíte Python host B3: 28/28 PASS. Validação física de `type_text()` aprovada no Moto G06 para campo comum de busca do Chrome; exclusão funcional por `delete_coordinate_map()` autorizada e ainda pendente. Prova de `ON DELETE CASCADE` no SQLite real e divergências de contexto/reprojeção estão deferidas como dívidas técnicas, não aprovadas. Não houve merge em `main`.
 **Branch:** `feat/p2-accessibility-automation`  
 **Data:** 2026-11-25  
 **Dependência:** `P2_ASYNC_PROTOCOL.md` (protocolo interno v1).
