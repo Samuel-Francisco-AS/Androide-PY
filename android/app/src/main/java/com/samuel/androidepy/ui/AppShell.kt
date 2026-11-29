@@ -56,7 +56,6 @@ fun MainScreen(application: AndroidePyApplication) {
     var settingsVisible by rememberSaveable { mutableStateOf(false) }
     var editorRequestKey by rememberSaveable { mutableIntStateOf(0) }
     val accessibilityStatus by application.accessibilityGateway.status.collectAsState()
-    val context = LocalContext.current
     val viewConfiguration = LocalViewConfiguration.current
     val settingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
